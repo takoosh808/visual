@@ -1,0 +1,26 @@
+{
+  "name": "workspace-root",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "24.24.0"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "eslint modules --max-warnings 0 --no-inline-config",
+    "architecture": "depcruise modules --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "check": "tsc -b && eslint modules --max-warnings 0 --no-inline-config && depcruise modules --config .dependency-cruiser.cjs && vitest run && prettier --check modules"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.77.0",
+    "dependency-cruiser": "17.3.2",
+    "prettier": "3.7.4",
+    "vitest": "4.1.12",
+    "fast-check": "4.5.3"
+  }
+}
+

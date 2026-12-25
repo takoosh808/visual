@@ -1,0 +1,31 @@
+<!-- repo-kit:begin -->
+# Clarify before inferring
+
+Check the user's instructions, relevant files, and available authoritative facts first. If you would need to assume or infer any missing context, intent, preference, requirement, or decision, stop that part of the work. Say what is known, identify the gap, and ask a specific clarifying question. Wait for the user's answer before proceeding with anything dependent on it. Silence, elapsed time, precedent, and likely defaults are not consent. In unattended runs, report the question as a blocker. Continue only independent work. Respect explicit delegation within its stated scope.
+
+## Engineering decisions
+
+- Start with the owning module, public contract, callers and nearest behavioral tests. Read further only to resolve a specific dependency. Check existing architecture and guardrails before expanding it.
+- Give each business rule one owner. Keep implementations private. Cross boundaries only through permitted public interfaces and contracts. Validate external data at entry with a schema such as Zod. Use strict types to rule out invalid states. Keep effects in adapters so domain behavior is reproducible.
+- For concurrent tasks, isolate branches and worktrees, fixtures and ports. Coordinate shared contracts, migrations and lockfiles before editing. Verify the integrated change against the latest base.
+- Reproduce defects first. Find the decision that permitted the failure, search for similar cases, and demonstrate a regression test failing before the fix and passing after it. Capture inputs, clock, seed and replay path where relevant. Keep build outputs and traces outside source control.
+- Treat executable constraints as institutional memory. Turn confirmed recurring failures into types, tests or lint rules. Distinguish personal preferences from project constraints and general principles. Check counterexamples before generalizing. Give approved exceptions an owner and expiry. Ask before saving inferred preferences or changing skills.
+- Preserve safeguards. Never weaken tests, suppress diagnostics or raise a baseline to pass. Request independent review for policy changes. No unsolicited Markdown, justification files or generated clutter. Comment only on essential, non-obvious constraints.
+
+## Pick the smallest useful verification
+
+Inspect local scripts and CI first. Use the repository's actual commands. In a Repo Kit starter, run these from the root with `node tools.mjs` followed by the command below.
+
+- `build` checks TypeScript project references. `lint` catches unsafe operations. `architecture` checks dependency boundaries and cycles.
+- `test` runs Vitest. Use examples for known outcomes, fast-check for invariants and generated command sequences for stateful behavior. Preserve minimized counterexamples. Use `exec vitest run <file>` for a focused loop.
+- `check` runs build, lint, architecture, tests and Prettier. Run the full project gate before completion. Confirm the actual behavior and report any skipped or failing checks.
+- For browser journeys use Playwright when installed. Reserve Bombadil for isolated exploration and Stryker for weak test detection. Consider XState for complex transitions, Quint or TLA+ for risky protocols and Lean for proof obligations. Replay model failures against real code. Verify availability before using optional tools.
+
+## Skill selection
+
+Use the session's skill catalog. Start with one relevant skill and read its SKILL.md only when needed. Add another only for a distinct unresolved problem. Respect explicit-invocation restrictions, file permissions and the user's scope. If a required skill is missing, report the gap.
+
+- Trace a defect with `diagnosing-bugs`. Improve a module boundary with `codebase-design`. Resolve ambiguous domain terms with `domain-modeling`. Verify external claims with `research`. Review a finished diff with `code-review`.
+- Suggest explicit requests when useful. Use `$architect` before a consequential design choice, `$tdd` for a behavior-first change, `$blast-radius` before a shared API change, `$statechart` for model inspection or `$software-factory` for workflow design.
+- Request `$recall` for scoped historical context, `$reflect` after a durable correction or `$automate-me` for recurring personal workflows. Keep history out of routine prompts. Confirm conclusions against current code.
+<!-- repo-kit:end -->

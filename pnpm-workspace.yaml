@@ -1,0 +1,5 @@
+packages:
+  - 'modules/*'
+  - 'apps/*'
+  - 'packages/*'
+minimumReleaseAge: 1440
