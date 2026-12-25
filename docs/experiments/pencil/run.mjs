@@ -43,7 +43,10 @@ const url = "http://127.0.0.1:" + server.address().port + "/";
 if (check) {
   try {
     const { verify } = await import("./recovery.mjs");
-    await verify(tools("playwright-core").chromium, url);
+    const { verifyRestart } = await import("./restart-check.mjs");
+    const { chromium } = tools("playwright-core");
+    await verify(chromium, url);
+    await verifyRestart(chromium, url);
   } finally {
     server.close();
   }
