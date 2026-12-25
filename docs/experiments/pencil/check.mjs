@@ -120,6 +120,9 @@ try {
           initial: JSON.parse(sessionStorage.saved ?? "null"),
           async save(state) {
             if (sessionStorage.stale) throw Error("stale");
+            window.snapshots ??= [];
+            window.snapshots.push(state);
+            await window.delaySave;
             sessionStorage.saved = JSON.stringify(state);
           },
         };
@@ -165,6 +168,36 @@ try {
   assert(await p.isHidden(".primary"));
   if (process.argv.includes("--screenshots"))
     await p.screenshot({ path: dir + "resumed.png", fullPage: true });
+
+  await p.click("main .tools button:first-child");
+  await p.evaluate(() => {
+    window.delaySave = new Promise((resolve) => (window.releaseSave = resolve));
+  });
+  const surface = await p.locator("main .overlay").boundingBox();
+  await p.mouse.move(surface.x + 120, surface.y + 130);
+  await p.mouse.down();
+  await p.evaluate(() =>
+    document.querySelector("dialog .tools button:last-child").click(),
+  );
+  await p.waitForFunction(() => window.snapshots?.length === 1);
+  await p.mouse.move(surface.x + 150, surface.y + 170);
+  await p.mouse.up();
+  await p.click("main .tools button:last-child");
+  assert.equal(await p.evaluate(() => window.snapshots.length), 1);
+  await p.evaluate(() => window.releaseSave());
+  await saved();
+  const counts = await p.evaluate(() =>
+    window.snapshots.map((s) => [
+      s.page.length,
+      s.page[1]?.length ?? 0,
+      s.ledger.length,
+    ]),
+  );
+  assert.deepEqual(counts, [
+    [2, 1, 0],
+    [2, 2, 0],
+    [1, 0, 0],
+  ]);
   await p.evaluate(() => (sessionStorage.failOpen = "yes"));
   await p.reload();
   assert.match(await p.innerText("#save"), /Could not open/);
