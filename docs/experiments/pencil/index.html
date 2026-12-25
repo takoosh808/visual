@@ -7,6 +7,12 @@
     * {
       box-sizing: border-box;
     }
+    :root,
+    button,
+    textarea,
+    dialog::backdrop {
+      cursor: var(--pencil-cursor, auto);
+    }
     :root {
       color: #49291d;
       --ink: #61351e;
@@ -104,7 +110,6 @@
     }
     button {
       border: 0;
-      cursor: pointer;
       background: none;
       padding: 7px 10px;
       position: relative;
@@ -307,7 +312,6 @@
       display: block;
       width: 100%;
       touch-action: none;
-      cursor: crosshair;
     }
     .overlay {
       position: absolute;
@@ -356,7 +360,6 @@
       background: #fffff994;
     }
     #answer.locked {
-      cursor: default;
       touch-action: auto;
     }
     #copy {
@@ -773,6 +776,17 @@
     );
     get("#grain").style.backgroundImage = "url(" + tile.toDataURL() + ")";
     const pencil = get("#pencil");
+    const cursorArt =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 147 147" fill="none" stroke="#61351e" stroke-width="5" stroke-linejoin="round">' +
+      pencil.innerHTML +
+      "</svg>";
+    document.documentElement.style.setProperty(
+      "--pencil-cursor",
+      'url("data:image/svg+xml,' +
+        encodeURIComponent(cursorArt) +
+        '") 0 31, auto',
+    );
+    const drawingSpeed = 1.15;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame;
     const parts = [...document.querySelectorAll("[data-sketch]")];
@@ -795,10 +809,12 @@
           (part) => scope.contains(part) && part.getClientRects().length > 0,
         )
         .filter((part) => part.offsetWidth !== 0 || part instanceof SVGElement);
-      const durations = steps.map((part) =>
-        part.matches(".card,.bill")
-          ? 620
-          : Math.min(410, 120 + part.getBoundingClientRect().width * 0.5),
+      const durations = steps.map(
+        (part) =>
+          (part.matches(".card,.bill")
+            ? 620
+            : Math.min(410, 120 + part.getBoundingClientRect().width * 0.5)) /
+          drawingSpeed,
       );
       for (const part of steps)
         part.style.clipPath = "inset(-20% 110% -20% -10%)";
