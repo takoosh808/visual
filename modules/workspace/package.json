@@ -1,0 +1,14 @@
+{
+  "name": "@app/workspace",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/public.js"
+  },
+  "dependencies": {
+    "zod": "4.1.13"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.4"
+  }
+}
