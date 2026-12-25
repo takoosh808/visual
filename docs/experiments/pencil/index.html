@@ -302,6 +302,129 @@
         font-size: 1.05rem;
       }
     }
+
+    .ink {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .overlay.active {
+      pointer-events: auto;
+    }
+    .tools {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.87rem;
+    }
+    .tools button,
+    #mode button {
+      text-decoration: none;
+      color: #165050;
+      background: #d5efe2;
+      border: 2px solid #26564d;
+      border-radius: 9px 4px 8px 5px;
+      padding: 4px 10px;
+    }
+    .tools button[aria-pressed="true"],
+    #mode button[aria-pressed="true"] {
+      background: #ffdc76;
+      color: #4a2818;
+    }
+    #mode {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+      font-size: 0.86rem;
+    }
+    #answer {
+      height: 102px;
+      border: 3px dashed #875737;
+      border-radius: 6px 12px;
+      background: #fffff994;
+    }
+    #answer.locked {
+      cursor: default;
+      touch-action: auto;
+    }
+    #copy {
+      width: 100%;
+      height: auto;
+    }
+    dialog {
+      padding: 0;
+      width: min(90vw, 510px);
+      max-width: 90vw;
+      box-shadow: 5px 6px #703e21;
+    }
+    .leaf {
+      position: relative;
+      isolation: isolate;
+      padding: 25px 6% 24px 12%;
+      min-height: 330px;
+      background:
+        linear-gradient(
+          to right,
+          transparent 8%,
+          #e8948880 8% 8.5%,
+          transparent 8.5%
+        ),
+        repeating-linear-gradient(#fff9e9 0 31px, #b4cfd4 31px 32px);
+      line-height: 32px;
+    }
+    .leaf:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: var(--grain);
+      opacity: 0.16;
+    }
+    #ledger {
+      color: #145f58;
+      margin: 6px 0 14px;
+      font-size: 2em;
+    }
+    #ledger svg {
+      width: 80%;
+      height: 15px;
+    }
+    #back {
+      z-index: 3;
+      display: block;
+      margin: 18px auto 0;
+      background: #ffdc76;
+      border: 3px solid #734321;
+      border-radius: 6px 12px;
+      text-decoration: none;
+    }
+    .leaf .tools {
+      margin-top: 24px;
+    }
+    header {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 650px) {
+      header {
+        justify-content: center;
+      }
+      .tools {
+        order: 3;
+        width: 100%;
+      }
+    }
   </style>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -374,9 +497,14 @@
         stroke-width="3"
       />
     </svg>
+    <canvas class="ink overlay" aria-hidden="true"></canvas>
     <header>
-      <span data-sketch>CHAPTER 01</span
-      ><button id="replay">↻ Replay drawing</button>
+      <span data-sketch>CHAPTER 01</span>
+      <div class="tools">
+        <button aria-pressed="false">✎ Draw on page</button
+        ><button hidden>Undo</button>
+      </div>
+      <button id="replay">↻ Replay drawing</button>
     </header>
     <svg class="star art" aria-hidden="true" data-sketch viewBox="0 0 96 96">
       <path
@@ -501,7 +629,21 @@
         <label for="guess"
           >What will each balance be after you pay? What about the total?</label
         >
+        <div id="mode">
+          <button type="button" aria-pressed="true">✎ Write</button
+          ><button type="button" aria-pressed="false">Type</button
+          ><button type="button">Undo stroke</button>
+        </div>
+        <canvas
+          class="ink"
+          id="answer"
+          width="1600"
+          height="210"
+          aria-label="Handwrite your prediction here or choose Type"
+        ></canvas>
         <textarea
+          hidden
+          disabled
           id="guess"
           rows="2"
           maxlength="500"
@@ -546,10 +688,38 @@
     </footer>
   </main>
   <dialog aria-labelledby="ledger">
-    <h2 id="ledger">My ledger</h2>
-    <p id="record">No payments yet.</p>
-    <p id="note"></p>
-    <button autofocus>Back to the worksheet</button>
+    <div class="leaf">
+      <canvas class="ink overlay" aria-hidden="true"></canvas>
+      <h2 id="ledger" data-sketch>
+        My ledger<svg
+          class="art"
+          viewBox="0 0 320 15"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            data-sketch
+            data-trace
+            stroke="#e37354"
+            d="M4 8 Q150 2 310 9 L45 11"
+          />
+        </svg>
+      </h2>
+      <p data-sketch id="record">No payments yet.</p>
+      <p data-sketch id="note"></p>
+      <canvas
+        hidden
+        id="copy"
+        width="1600"
+        height="210"
+        aria-label="Your handwritten prediction"
+      ></canvas>
+      <div class="tools">
+        <button aria-pressed="false">✎ Draw in ledger</button
+        ><button hidden>Undo</button>
+      </div>
+      <button id="back" autofocus>Back to the worksheet</button>
+    </div>
   </dialog>
   <svg id="pencil" hidden viewBox="0 0 147 147" aria-hidden="true">
     <path d="M1 146L14 108 103 18 130 45 39 133Z" fill="#ffda9b" />
@@ -591,6 +761,10 @@
       ctx.lineTo(x + Math.random() * 6, y - Math.random() * 5);
       ctx.stroke();
     }
+    document.documentElement.style.setProperty(
+      "--grain",
+      "url(" + tile.toDataURL() + ")",
+    );
     get("#grain").style.backgroundImage = "url(" + tile.toDataURL() + ")";
     const pencil = get("#pencil");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -606,12 +780,15 @@
       pencil.setAttribute("hidden", "");
       for (const part of parts) clearPart(part);
     }
-    function draw() {
+    function draw(scope) {
       finish();
       if (motion.matches) return;
-      const steps = parts.filter(
-        (part) => part.offsetWidth !== 0 || part instanceof SVGElement,
-      );
+      scope.append(pencil);
+      const steps = parts
+        .filter(
+          (part) => scope.contains(part) && part.getClientRects().length > 0,
+        )
+        .filter((part) => part.offsetWidth !== 0 || part instanceof SVGElement);
       const durations = steps.map((part) =>
         part.matches(".card,.bill")
           ? 620
@@ -674,26 +851,127 @@
     motion.onchange = finish;
     document.addEventListener("pointerdown", finish);
     document.addEventListener("keydown", finish);
-    get("#replay").onclick = draw;
-    draw();
+    get("#replay").onclick = () => draw(document.body);
+    draw(document.body);
 
     const dialog = get("dialog");
-    get(".book").onclick = () => dialog.showModal();
-    get("dialog button").onclick = () => dialog.close();
+    get(".book").onclick = () => {
+      dialog.showModal();
+      draw(dialog);
+    };
+    dialog.onclose = () => {
+      finish();
+      dialog.querySelector('[aria-pressed="true"]')?.click();
+    };
+    get("#back").onclick = () => dialog.close();
     const guess = get("#guess");
     const statusLine = get("[role=status]");
     const action = get(".primary span");
+
+    function pad(canvas, undo) {
+      const pen = canvas.getContext("2d");
+      const strokes = [];
+      let pointer = null,
+        rect;
+      function mark(a, b) {
+        pen.beginPath();
+        pen.moveTo(...a);
+        pen.lineTo(...b);
+        pen.lineCap = "round";
+        pen.strokeStyle = "#194b72";
+        pen.lineWidth = canvas === answer ? 5 : 7;
+        pen.stroke();
+      }
+      function point(event) {
+        return [
+          ((event.clientX - rect.left) * canvas.width) / rect.width,
+          ((event.clientY - rect.top) * canvas.height) / rect.height,
+        ];
+      }
+      canvas.onpointerdown = (e) => {
+        if (
+          pointer !== null ||
+          e.button !== 0 ||
+          canvas.classList.contains("locked")
+        )
+          return;
+        rect = canvas.getBoundingClientRect();
+        pointer = e.pointerId;
+        canvas.setPointerCapture(pointer);
+        const start = point(e);
+        strokes.push([start]);
+        mark(start, start);
+      };
+      canvas.onpointermove = (e) => {
+        if (pointer !== e.pointerId) return;
+        const stroke = strokes.at(-1);
+        const next = point(e);
+        mark(stroke.at(-1), next);
+        stroke.push(next);
+      };
+      canvas.onlostpointercapture = (e) => {
+        if (pointer === e.pointerId) pointer = null;
+      };
+      undo.onclick = () => {
+        if (pointer !== null) return;
+        strokes.pop();
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        for (const stroke of strokes)
+          stroke.forEach((p, i) => mark(stroke[Math.max(0, i - 1)], p));
+      };
+      return () => strokes.length > 0;
+    }
+    for (const surface of document.querySelectorAll("main,.leaf")) {
+      const canvas = surface.querySelector(".overlay");
+      canvas.width = 1600;
+      canvas.height = 1400;
+      const [toggle, undo] = surface.querySelectorAll(".tools button");
+      const label = toggle.textContent;
+      pad(canvas, undo);
+      toggle.onclick = () => {
+        const active = canvas.classList.toggle("active");
+        toggle.textContent = active ? "Done drawing" : label;
+        toggle.setAttribute("aria-pressed", String(active));
+        undo.hidden = !active;
+      };
+    }
+    const [write, type, undo] = document.querySelectorAll("#mode button");
+    const answer = get("#answer");
+    const hasInk = pad(answer, undo);
+    function choose(typing) {
+      answer.hidden = undo.hidden = typing;
+      guess.hidden = guess.disabled = !typing;
+      type.setAttribute("aria-pressed", String(typing));
+      write.setAttribute("aria-pressed", String(!typing));
+      statusLine.textContent = "";
+      if (typing) guess.focus();
+    }
+    write.onclick = () => choose(false);
+    type.onclick = () => choose(true);
     guess.oninput = () => guess.setCustomValidity("");
     get("form").onsubmit = (event) => {
       event.preventDefault();
-      if (!guess.value.trim()) {
+      if (!answer.hidden && !hasInk()) {
+        statusLine.textContent = "Write your prediction or choose Type.";
+        return;
+      }
+      if (answer.hidden && !guess.value.trim()) {
         guess.setCustomValidity("Write a prediction first.");
         guess.reportValidity();
         return;
       }
       if (!guess.readOnly) {
         guess.readOnly = true;
-        get("#note").textContent = "My prediction · " + guess.value;
+        get("#mode").hidden = true;
+        answer.classList.add("locked");
+        get("#note").textContent = answer.hidden
+          ? "My prediction · " + guess.value
+          : "My prediction";
+        if (!answer.hidden) {
+          const copy = get("#copy");
+          copy.hidden = false;
+          copy.getContext("2d").drawImage(answer, 0, 0);
+        }
         action.textContent = "Pay my friend $10 →";
         statusLine.textContent = "Prediction kept. Ready to pay?";
         get(".primary").focus();
