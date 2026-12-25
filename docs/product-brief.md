@@ -10,11 +10,11 @@ A friend paid for lunch. You have $25 and owe them $10. On the classroom desk yo
 
 This is the proposed opening for [The Journey of $10](curriculum/chapter-01.md). Keep the story optional. Introduce recurring characters, new tools and formal terms as students discover a reason to use them.
 
-## One classroom inside a giant Etch A Sketch
+## A hand-drawn classroom
 
-The oversized drawing toy frames the entire classroom. Inside it, keep the desk, illustrated account cards, play money, ledger, notebook, worksheets, pencil case and reference materials. Use warm colors, layered paper, handwritten accents, tactile feedback and purposeful motion. Each object should help the learner do something. Tools earned through practice remain available for future experiments.
+A pencil draws the classroom as it loads. Follow the lines of each object with the pencil tip, from the outlines of account cards to the rules on the worksheet. Carry the drawing style through controls, labels and feedback. Use the owner's notebook, loose-leaf paper and classroom references to guide the mockup. Keep amounts, handwriting and focus indicators easy to read.
 
-The creator's forthcoming mockup will guide layout, proportions and controls. Knob behavior and reset gestures remain open. Compare interactions within this direction. Evaluate whether a beginner can find the next action, understand what changed and recover from a mistake.
+Let students begin as soon as the controls are ready. If they prefer reduced motion, show the finished drawing immediately. Leave all the evidence they need on the page after the pencil stops. Use the [first-look trial](curriculum/assessment.md#first-look-at-the-drawn-classroom) to check what students can find on their own.
 
 Design for desktop and laptop browsers first, with tablets in mind. Target WCAG 2.2 AA. Provide keyboard access, alternatives to dragging, readable nonvisual accounts of changes, reduced motion and cues independent of color.
 

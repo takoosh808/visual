@@ -1,6 +1,6 @@
 # Visual · Agent handoff
 
-Read `AGENTS.md` first. Visual is a local-first fintech sandbox for college beginners. Start with **The Journey of $10**. Students predict, try, inspect, recover and solve a new problem independently. Keep the playful classroom inside a giant Etch A Sketch. Check for the owner's mockup before deciding layout. Preserve the owner's first learner trial by keeping solutions out of chat.
+Read `AGENTS.md` first. Visual is a local-first fintech sandbox for college beginners. Start with **The Journey of $10**. Students predict, try, inspect, recover and solve a new problem independently. Follow the hand-drawn classroom direction in the product brief. Use the owner's visual references and review the pencil animation mockup before settling the layout. Preserve the owner's first learner trial by keeping solutions out of chat.
 
 ## Where things stand after cycle 2
 
