@@ -2,6 +2,18 @@
 
 Use this during the first trial to find where beginners get stuck. Obtain consent before recording observations. Keep the criteria below with the observer so they do not cue the learner.
 
+## First look at the drawn classroom
+
+Run this before teaching the controls. Use the learner's preferred motion setting and input method. With consent, note which version they saw. Never ask someone to turn motion back on.
+
+> A friend paid for lunch. You owe them $10. Where would you start? Show me what you can use and tell me what you think it does.
+
+Wait without pointing. Note the first object they try, anything they mistake for decoration and whether they wait for the pencil to finish. If they pause, ask "What are you waiting for?" Record the response separately from any later help.
+
+Once the page is still, ask "Which account is yours? How can you tell?" Note the visible or spoken evidence they use. On a mockup, stop before any unavailable action and mark it unobserved. On a playable build, continue with the prediction below.
+
+Separately check keyboard focus during loading and the finished page with reduced motion. Record hidden controls, lost focus or unreadable amounts as interface issues. Keep these checks separate from learner evidence.
+
 ## When to observe
 
 - **Before instruction**, record what the learner already understands about the two accounts and what they expect a transfer to do.
