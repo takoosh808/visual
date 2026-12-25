@@ -1,26 +1,12 @@
 ﻿import { z } from "zod";
-
-const opening = z
-  .strictObject({ A: z.int().nonnegative(), B: z.int().nonnegative() })
-  .refine(
-    ({ A, B }) => Number.isSafeInteger(A + B),
-    "Combined cents exceed safe precision",
-  );
-const attempt = z.strictObject({
-  id: z.int().positive(),
-  from: z.enum(["A", "B"]),
-  cents: z.int().positive(),
-});
-const scenario = z.strictObject({
-  opening,
-  attempts: z
-    .array(attempt)
-    .refine(
-      (rows) => new Set(rows.map((row) => row.id)).size === rows.length,
-      "Duplicate attempt ID",
-    ),
-});
-
+import {
+  attempt,
+  scenario,
+  encode,
+  decode,
+  type Fork,
+  type History,
+} from "./portability/archive.js";
 function directed(row: z.infer<typeof attempt>) {
   return row.from === "A"
     ? ({ ...row, from: "A", to: "B" } as const)
@@ -54,71 +40,77 @@ export function replay(input: unknown) {
   return { balances, completed, declined };
 }
 
-type TimelineEntry = {
-  parentId: number | null;
-  step: number;
-  origin: ReturnType<typeof replay>;
-  inspect: () => ReturnType<typeof replay>;
-};
-
-function sessionFor(
-  input: unknown,
-  timeline: TimelineEntry[],
-  parentId: number | null,
-) {
-  const history = scenario.parse(input);
-  const id = timeline.length;
-  const inspect = () => replay(history);
-  const step = parentId === null ? 0 : history.attempts.length;
-  timeline.push({
-    parentId,
-    step,
-    inspect,
-    origin: replay({ ...history, attempts: history.attempts.slice(0, step) }),
-  });
-  function experiment(step: unknown) {
-    const count = z.int().min(0).max(history.attempts.length).parse(step);
-    const copy = {
-      opening: history.opening,
-      attempts: history.attempts.slice(0, count),
+function workspace(root: History, forks: Fork[]) {
+  function history(id: number) {
+    if (id === 0) return root;
+    const fork = forks[id - 1];
+    if (!fork) throw new RangeError("Unknown branch");
+    return { opening: root.opening, attempts: fork.current };
+  }
+  function commit(id: number, next: History["attempts"]) {
+    const result = replay({ opening: root.opening, attempts: next });
+    const fork = forks[id - 1];
+    if (fork) fork.current = next;
+    else root.attempts = next;
+    return result;
+  }
+  function controls(id: number) {
+    return {
+      id,
+      inspect: () => replay(history(id)),
+      share: (selection: unknown = {}) => encode(history(id), [], selection),
+      append: (value: unknown) =>
+        commit(id, [...history(id).attempts, attempt.parse(value)]),
+      experiment(step: unknown) {
+        const attempts = history(id).attempts;
+        const count = z.int().min(0).max(attempts.length).parse(step);
+        const original = attempts.slice(0, count);
+        forks.push({ parentId: id, original, current: original });
+        return branch(forks.length);
+      },
     };
-    return sessionFor(copy, timeline, id);
+  }
+  function branch(index: unknown): ReturnType<typeof controls> & {
+    replace: (index: unknown, value: unknown) => ReturnType<typeof replay>;
+  } {
+    const id = z.int().positive().max(forks.length).parse(index);
+    return {
+      ...controls(id),
+      replace(position: unknown, value: unknown) {
+        const attempts = history(id).attempts;
+        const i = z
+          .int()
+          .min(0)
+          .max(attempts.length - 1)
+          .parse(position);
+        return commit(id, attempts.with(i, attempt.parse(value)));
+      },
+    };
   }
   return {
-    id,
-    inspect,
-    append(value: unknown) {
-      const next = [...history.attempts, attempt.parse(value)];
-      const result = replay({ ...history, attempts: next });
-      history.attempts = next;
-      return result;
-    },
-    experiment,
-    replace(index: unknown, value: unknown) {
-      const position = z
-        .int()
-        .min(0)
-        .max(history.attempts.length - 1)
-        .parse(index);
-      const next = history.attempts.with(position, attempt.parse(value));
-      const result = replay({ ...history, attempts: next });
-      history.attempts = next;
-      return result;
-    },
+    ...controls(0),
+    branch,
+    shareTimeline: (selection: unknown = {}) => encode(root, forks, selection),
+    compare: () =>
+      Array.from({ length: forks.length + 1 }, (_, id) => {
+        const fork = forks[id - 1];
+        return {
+          id,
+          parentId: fork?.parentId ?? null,
+          step: fork?.original.length ?? 0,
+          origin: replay({
+            opening: root.opening,
+            attempts: fork?.original ?? [],
+          }),
+          outcome: replay(history(id)),
+        };
+      }),
   };
 }
-
 export function startSession(input: unknown) {
-  const timeline: TimelineEntry[] = [];
-  const { id, inspect, append, experiment } = sessionFor(input, timeline, null);
-  function compare() {
-    return timeline.map(({ parentId, step, origin, inspect }, id) => ({
-      id,
-      parentId,
-      step,
-      origin: structuredClone(origin),
-      outcome: inspect(),
-    }));
-  }
-  return { id, inspect, append, experiment, compare };
+  return workspace(scenario.parse(input), []);
+}
+export function importExperiment(input: unknown) {
+  const { root, forks, notes } = decode(input);
+  return { session: workspace(root, forks), notes };
 }
