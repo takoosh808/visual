@@ -23,7 +23,11 @@ export function reconcile(input: unknown, observed: unknown) {
 }
 
 export function replay(input: unknown) {
-  const { opening: balances, attempts } = scenario.parse(input);
+  return replayValidated(scenario.parse(input));
+}
+
+function replayValidated({ opening, attempts }: History) {
+  const balances = { ...opening };
   const completed: ReturnType<typeof directed>[] = [];
   const declined: number[] = [];
   for (const row of attempts) {
@@ -47,8 +51,19 @@ function workspace(root: History, forks: Fork[]) {
     if (!fork) throw new RangeError("Unknown branch");
     return { opening: root.opening, attempts: fork.current };
   }
-  function commit(id: number, next: History["attempts"]) {
-    const result = replay({ opening: root.opening, attempts: next });
+  function commit(id: number, value: unknown, position?: number) {
+    const row = attempt.parse(value);
+    const { opening, attempts } = history(id);
+    const next =
+      position === undefined
+        ? [...attempts, row]
+        : attempts.with(position, row);
+    // Only the changed row can introduce a duplicate. Preserve the schema's exact error.
+    const duplicate = attempts.some(
+      (entry, index) => index !== position && entry.id === row.id,
+    );
+    const input = { opening, attempts: next };
+    const result = duplicate ? replay(input) : replayValidated(input);
     const fork = forks[id - 1];
     if (fork) fork.current = next;
     else root.attempts = next;
@@ -76,8 +91,7 @@ function workspace(root: History, forks: Fork[]) {
         }));
       },
       share: (selection: unknown = {}) => encode(history(id), [], selection),
-      append: (value: unknown) =>
-        commit(id, [...history(id).attempts, attempt.parse(value)]),
+      append: (value: unknown) => commit(id, value),
       experiment(step: unknown) {
         const original = prefix(step);
         forks.push({ parentId: id, original, current: original });
@@ -98,7 +112,7 @@ function workspace(root: History, forks: Fork[]) {
           .min(0)
           .max(attempts.length - 1)
           .parse(position);
-        return commit(id, attempts.with(i, attempt.parse(value)));
+        return commit(id, value, i);
       },
     };
   }
