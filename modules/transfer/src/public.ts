@@ -13,6 +13,15 @@ function directed(row: z.infer<typeof attempt>) {
     : ({ ...row, from: "B", to: "A" } as const);
 }
 
+import { compareBalances } from "./reconciliation/compare.js";
+
+export function reconcile(input: unknown, observed: unknown) {
+  return compareBalances(
+    replay(input).balances,
+    scenario.shape.opening.parse(observed),
+  );
+}
+
 export function replay(input: unknown) {
   const { opening: balances, attempts } = scenario.parse(input);
   const completed: ReturnType<typeof directed>[] = [];
