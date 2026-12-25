@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Practice transfer</title>
+  <style>
+    body {
+      font: 18px/1.5 system-ui;
+      margin: 2rem;
+      color: #142f40;
+    }
+    button {
+      font: inherit;
+      padding: 0.3em 0.7em;
+    }
+  </style>
+  <h1>Practice transfer</h1>
+  <p>Fictional accounts · Saved in this browser only</p>
+  <p id="balances"></p>
+  <button id="choose" disabled>Send $3 from A to B</button>
+  <div hidden>
+    <button id="confirm">Confirm</button> <button id="cancel">Cancel</button>
+  </div>
+  <p role="status">Opening…</p>
+  <ol aria-label="Attempts"></ol>
+  <script type="module" src="/app.js"></script>
+</html>
