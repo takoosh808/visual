@@ -1,5 +1,4 @@
-﻿import { compareBalances } from "./reconciliation/compare.js";
-import { z } from "zod";
+﻿import { z } from "zod";
 
 const opening = z
   .strictObject({ A: z.int().nonnegative(), B: z.int().nonnegative() })
@@ -27,6 +26,8 @@ function directed(row: z.infer<typeof attempt>) {
     ? ({ ...row, from: "A", to: "B" } as const)
     : ({ ...row, from: "B", to: "A" } as const);
 }
+
+import { compareBalances } from "./reconciliation/compare.js";
 
 export function reconcile(input: unknown, observed: unknown) {
   return compareBalances(
