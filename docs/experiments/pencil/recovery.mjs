@@ -48,6 +48,21 @@ export async function verify(chromium, url) {
     const after = await balances(page);
     const before = await balances(stale);
     assert.notDeepEqual(after, before);
+    const preview = await context.newPage();
+    await preview.goto(new URL("./index.html", import.meta.url).href);
+    assert.deepEqual(await balances(preview), before);
+    await preview.click("#mode button:nth-child(2)");
+    await preview.fill("#guess", "Compare both accounts.");
+    await preview.click(".primary");
+    assert.deepEqual(await balances(preview), before);
+    await preview.click(".primary");
+    assert.deepEqual(await balances(preview), after);
+    assert.equal(
+      await preview.textContent("#record"),
+      await page.textContent("#record"),
+    );
+    await preview.close();
+
     await stale.click(".primary");
     await status(stale, "Not saved");
     assert.deepEqual(await balances(stale), before);
