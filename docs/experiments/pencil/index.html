@@ -359,6 +359,10 @@
       border-radius: 6px 12px;
       background: #fffff994;
     }
+    #kept {
+      color: #165050;
+      font-size: 0.9rem;
+    }
     #answer.locked {
       touch-action: auto;
     }
@@ -632,6 +636,7 @@
         <label for="guess"
           >What will each balance be after you pay? What about the total?</label
         >
+        <p id="kept" hidden>Prediction kept · Read only</p>
         <div id="mode">
           <button type="button" aria-pressed="true">✎ Write</button
           ><button type="button" aria-pressed="false">Type</button
@@ -1113,6 +1118,11 @@
 
       guess.readOnly = true;
       get("#mode").hidden = true;
+      get("#kept").hidden = false;
+      answer.setAttribute(
+        "aria-label",
+        "Your kept handwritten prediction, read only",
+      );
       answer.classList.add("locked");
       get("#note").textContent = answer.hidden
         ? "My prediction · " + guess.value

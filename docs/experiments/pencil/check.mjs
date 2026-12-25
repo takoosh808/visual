@@ -86,6 +86,7 @@ try {
   await p.click("#mode button:first-child");
   assert(await marked("#answer"));
   await p.click(".primary");
+  await p.waitForSelector("#kept");
   await p.click(".book");
   await p.waitForSelector("#pencil[hidden]", { state: "attached" });
   assert(await marked("#copy"));
