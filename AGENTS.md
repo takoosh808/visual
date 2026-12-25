@@ -29,3 +29,15 @@ Use the session's skill catalog. Start with one relevant skill and read its SKIL
 - Suggest explicit requests when useful. Use `$architect` before a consequential design choice, `$tdd` for a behavior-first change, `$blast-radius` before a shared API change, `$statechart` for model inspection or `$software-factory` for workflow design.
 - Request `$recall` for scoped historical context, `$reflect` after a durable correction or `$automate-me` for recurring personal workflows. Keep history out of routine prompts. Confirm conclusions against current code.
 <!-- repo-kit:end -->
+
+## Owner-approved delegation for Visual
+
+Build the first polished fintech chapter as a local-first browser sandbox with an independently testable simulation. Follow the product brief, confirmed decisions and chapter goals. Use the owner's classroom mockup when available. Introduce Python only after browser feasibility and isolation checks.
+
+Within that scope, choose reversible implementation and design details independently. Research and select libraries, consult official documentation for the functions used, and document consequential choices. Organize each website capability in its own folder within the established module boundaries. Keep strict types, tests and all repository safeguards intact. Resolve underlying causes and prioritize correctness, educational value, maintainability and polish.
+
+Ask before changing product direction, making consequential architectural commitments, incurring costs, or taking destructive or irreversible actions beyond the approved Git workflow. Surface conflicting requirements, significant contrary evidence and missing decisions. Continue independent work while awaiting answers. The clarification rule applies outside delegated choices.
+
+Maintain Markdown only in docs/PRD.md, docs/product-brief.md and the docs/research/, docs/decisions/, docs/experiments/ and docs/curriculum/ directories. Obtain explicit permission for other Markdown edits, including future changes to this file.
+
+Create small, reviewable branches and pull requests. Include purpose, changes, checks, limitations and screenshots for visible changes. Continue independent work while reviews are pending. Identify dependencies in stacked pull requests. Leave final pull request review, approval and merging to the owner. Never push feature changes directly to main.
