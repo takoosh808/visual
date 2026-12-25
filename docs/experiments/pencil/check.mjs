@@ -108,6 +108,66 @@ try {
   await p.click(".book");
   assert((await p.innerText("#note")).includes("typed prediction"));
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 375));
+
+  await p.setViewportSize({ width: 1366, height: 1050 });
+  await p.addInitScript(() => {
+    window.chapter = {
+      replay: (paid) => (paid ? { A: 1500, B: 1000 } : { A: 2500, B: 0 }),
+      open: async () => {
+        if (sessionStorage.failOpen) throw Error("offline");
+        return {
+          initial: JSON.parse(sessionStorage.saved ?? "null"),
+          async save(state) {
+            if (sessionStorage.stale) throw Error("stale");
+            sessionStorage.saved = JSON.stringify(state);
+          },
+        };
+      },
+    };
+  });
+  const saved = () =>
+    p.locator("#save", { hasText: "Saved locally" }).waitFor();
+  await p.reload();
+  await p.locator("#save", { hasText: "Ready" }).waitFor();
+  await p.click("main .tools button:first-child");
+  await stroke("main .overlay");
+  await saved();
+  await p.click("main .tools button:first-child");
+  await stroke("#answer");
+  await p.click(".primary");
+  await saved();
+  await p.click(".book");
+  await p.click("dialog .tools button:first-child");
+  await stroke("dialog .overlay");
+  await p.keyboard.press("Escape");
+  await p.reload();
+  await p.locator("#save", { hasText: "Resumed locally" }).waitFor();
+  for (const selector of [
+    "main .overlay",
+    "#answer",
+    "#copy",
+    "dialog .overlay",
+  ])
+    assert(await marked(selector));
+  await p.evaluate(() => (sessionStorage.stale = "yes"));
+  await p.click(".primary");
+  assert.match(await p.innerText("#save"), /Not saved/);
+  assert(await p.isDisabled(".primary"));
+  assert.equal(await p.innerText("#you"), "$25.00");
+  assert.equal(await p.innerText("#record"), "No payments yet.");
+  await p.evaluate(() => sessionStorage.removeItem("stale"));
+  await p.reload();
+  await p.click(".primary");
+  await saved();
+  await p.reload();
+  assert.equal(await p.innerText("#you"), "$15.00");
+  assert(await p.isHidden(".primary"));
+  if (process.argv.includes("--screenshots"))
+    await p.screenshot({ path: dir + "resumed.png", fullPage: true });
+  await p.evaluate(() => (sessionStorage.failOpen = "yes"));
+  await p.reload();
+  assert.match(await p.innerText("#save"), /Could not open/);
+  assert(await p.isDisabled(".primary"));
   assert.deepEqual(errors, []);
   console.log("pass");
 } finally {
