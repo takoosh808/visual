@@ -11,7 +11,8 @@
     "lint": "eslint modules --max-warnings 0 --no-inline-config",
     "architecture": "depcruise modules --config .dependency-cruiser.cjs",
     "test": "vitest run",
-    "check": "tsc -b && eslint modules --max-warnings 0 --no-inline-config && depcruise modules --config .dependency-cruiser.cjs && vitest run && prettier --check modules"
+    "format": "prettier --check modules",
+    "check": "node tools.mjs run build && node tools.mjs run lint && node tools.mjs run architecture && node tools.mjs run test && node tools.mjs run format"
   },
   "devDependencies": {
     "typescript": "5.9.3",

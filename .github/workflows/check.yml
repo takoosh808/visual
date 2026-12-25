@@ -3,11 +3,24 @@ on: [push, pull_request, merge_group]
 permissions:
   contents: read
 jobs:
-  check:
+  verify:
+    name: ${{ matrix.task }}
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [build, lint, architecture, test, format]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - run: node tools.mjs install --frozen-lockfile --ignore-scripts
-      - run: node tools.mjs check
+      - run: node tools.mjs ${{ matrix.task }}
+
+  check:
+    needs: verify
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every verification job to pass
+        run: test "${{ needs.verify.result }}" = success
