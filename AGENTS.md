@@ -41,3 +41,16 @@ Ask before changing product direction, making consequential architectural commit
 Maintain Markdown only in docs/PRD.md, docs/product-brief.md and the docs/research/, docs/decisions/, docs/experiments/ and docs/curriculum/ directories. Obtain explicit permission for other Markdown edits, including future changes to this file.
 
 Create small, reviewable branches and pull requests. Include purpose, changes, checks, limitations and screenshots for visible changes. Continue independent work while reviews are pending. Identify dependencies in stacked pull requests. Leave final pull request review, approval and merging to the owner. Never push feature changes directly to main.
+
+## Independent peer sessions
+
+Four independent Codex sessions share responsibility for delivery. Each peer owns a separate worktree, branch, tests and PR. No peer directs the others or approves merges. Never edit from the inherited primary checkout during parallel work. Verify the absolute worktree, branch and current origin/main before starting. Respect the same scoped permissions and repository rules in every session.
+
+- Frontend owns classroom interactions, accessibility and rendering. Wait for the owner's mockup before committing to a layout.
+- Simulation owns deterministic financial behavior, mathematical invariants and replay.
+- Infrastructure owns browser storage, Python execution boundaries and build tooling.
+- Learning owns curriculum, assessments and learning evidence.
+
+Use the open GitHub PR list and the scope register in docs/decisions/team-work.md to check for overlap. For new work, claim the task and paths in a draft PR before overlapping work begins. If two claims overlap, pause the overlapping edits and agree directly on one owner. Send messages directly between peer sessions for handoffs. Record durable interface agreements in the relevant PR. Never put private thread IDs or machine paths in the public repo.
+
+Agree on public contract changes with affected peers before editing. Assign one writer per shared file, including manifests, lockfiles, root configs and workflow files. Isolate fixtures and use separate ephemeral ports. Request peer review of shared boundaries and policy changes. Run the full gate against the latest base and disclose conflicts or outstanding dependencies. Target main unless a dependency requires stacking. Recheck the base after a dependent PR merges. Only the owner can authorize final review and merge.

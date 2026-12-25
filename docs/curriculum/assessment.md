@@ -1,0 +1,31 @@
+﻿# The Journey of $10 — beginner observation rubric
+
+Use this during the first trial to find where beginners get stuck. Obtain consent before recording observations. Keep the criteria below with the observer so they do not cue the learner.
+
+## When to observe
+
+- **Before instruction**, record what the learner already understands about the two accounts and what they expect a transfer to do.
+- **During the lesson**, note where the learner pauses, revises a prediction or asks for help.
+- **After the lesson**, give an unfamiliar task with different amounts and roles. Let the learner work without prompts or tutor hints. Keep any supported retry separate.
+- **After a delay**, use another unfamiliar scenario and record the elapsed time. Keep this attempt separate from the earlier ones.
+
+## What to look for
+
+- **Read the accounts.** The learner identifies whose balance each card shows, reads dollars and cents and explains what the balance means.
+- **Repay lunch.** Before sending $10, the learner predicts what will happen to each account. They send the payment, compare both balances with their prediction and explain the combined value before and after.
+- **Investigate a refusal.** The learner attempts a payment beyond the available funds, explains the outcome using account evidence and checks both accounts for unintended changes.
+- **Trace a transfer.** After several transfers, the learner finds one in the ledger and uses the records to identify the sender, recipient, amount and outcome without relying on animation.
+- **Repair a discrepancy.** In a deliberately inconsistent exercise copy, the learner locates a mismatch with the records, explains the correction, makes it and checks the result against the records.
+- **Apply the lesson independently.** In each unfamiliar scenario, the learner makes a prediction, chooses and carries out an action, checks the result and explains it using evidence from that scenario.
+
+## How to record evidence
+
+Keep one entry per criterion and attempt. Record the phase, scenario, input method and any access barriers. Using a keyboard or assistive technology counts as independent use. Describe navigation help separately from guidance about the transfer.
+
+- **Unaided** — Record what the learner said or did before any cue, including self-corrections. Preserve this entry even if the learner later succeeds with help.
+- **Hinted** — Record the exact cue, who or what gave it and what the learner did next. Keep each further cue paired with its response.
+- **Not observed** — Identify which part could not be seen and why, such as a task skipped or a control the learner could not reach.
+
+For each entry, distinguish what the evidence supports from what remains unclear. If the learner completes an action but gives no explanation, record the action and leave the reasoning open. If no hint was given, leave the hinted entry empty.
+
+Use the observations to identify confusing moments for follow-up. A first trial cannot establish a pass mark, a release threshold or a conclusion about beginners generally.
