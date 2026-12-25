@@ -11,8 +11,7 @@ const bundle = await build({
   entryPoints: [resolve(import.meta.dirname, "storage.mjs")],
   alias: {
     workspace: resolve(
-      process.env.WORKSPACE_ENTRY ??
-        resolve(dist, "modules/workspace/src/public.ts"),
+      process.env.WORKSPACE_ENTRY ?? "modules/workspace/src/public.ts",
     ),
   },
   nodePaths: [resolve("modules/transfer/node_modules")],
