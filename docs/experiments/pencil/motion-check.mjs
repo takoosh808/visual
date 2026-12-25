@@ -47,7 +47,7 @@ try {
               : Math.min(410, 120 + el.getBoundingClientRect().width / 2)),
           0,
         );
-      const expected = original / 1.15;
+      const expected = original / 1.15 / 1.3;
       const visible = [0, expected - 1, expected + 1].map((time) => {
         const pending = [...frames.values()];
         frames.clear();
