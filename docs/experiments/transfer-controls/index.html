@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transfer controls experiment</title>
+  <style>
+    button {
+      min-height: 32px;
+    }
+  </style>
+  <main>
+    <h1>Choose a transfer</h1>
+    <button data-from="A">Send 1000 cents from A to B</button>
+    <button data-from="B">Send 1000 cents from B to A</button>
+    <div id="review" hidden>
+      <button id="confirm-transfer">Confirm</button>
+      <button id="cancel">Cancel</button>
+    </div>
+    <p role="status">No transfer selected</p>
+    <ol aria-label="Confirmed transfers"></ol>
+  </main>
+  <script type="module">
+    const review = document.querySelector("#review");
+    const status = document.querySelector('[role="status"]');
+    const confirm = document.querySelector("#confirm-transfer");
+    let selected;
+
+    for (const choice of document.querySelectorAll("[data-from]")) {
+      choice.addEventListener("click", () => {
+        selected = choice;
+        review.hidden = false;
+        status.textContent = "Selected: " + choice.textContent;
+        confirm.focus();
+      });
+    }
+
+    function finish(message) {
+      review.hidden = true;
+      status.textContent = message + selected.textContent;
+      selected.focus();
+      selected = undefined;
+    }
+
+    confirm.addEventListener("click", () => {
+      const entry = document.createElement("li");
+      entry.textContent = selected.textContent;
+      document.querySelector("ol").append(entry);
+      finish("Confirmed: ");
+    });
+    document
+      .querySelector("#cancel")
+      .addEventListener("click", () => finish("Cancelled: "));
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.repeat &&
+        event.key === "Enter" &&
+        event.target instanceof HTMLButtonElement
+      )
+        event.preventDefault();
+      if (selected && event.key === "Escape") finish("Cancelled: ");
+    });
+  </script>
+</html>
