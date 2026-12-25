@@ -1,1 +1,4 @@
-{ "files": [], "references": [{ "path": "modules/example" }] }
+{
+  "files": [],
+  "references": [{ "path": "modules/example" }, { "path": "modules/transfer" }]
+}

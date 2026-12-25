@@ -1,0 +1,11 @@
+{
+  "name": "@app/transfer",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/public.js"
+  },
+  "dependencies": {
+    "zod": "4.1.13"
+  }
+}

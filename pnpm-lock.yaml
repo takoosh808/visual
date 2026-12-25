@@ -36,6 +36,12 @@ importers:
         specifier: 4.1.13
         version: 4.1.13
 
+  modules/transfer:
+    dependencies:
+      zod:
+        specifier: 4.1.13
+        version: 4.1.13
+
 packages:
 
   '@cacheable/memory@2.2.2':
