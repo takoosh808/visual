@@ -1,4 +1,5 @@
-﻿import { z } from "zod";
+﻿import { compareBalances } from "./reconciliation/compare.js";
+import { z } from "zod";
 
 const opening = z
   .strictObject({ A: z.int().nonnegative(), B: z.int().nonnegative() })
@@ -25,6 +26,13 @@ function directed(row: z.infer<typeof attempt>) {
   return row.from === "A"
     ? ({ ...row, from: "A", to: "B" } as const)
     : ({ ...row, from: "B", to: "A" } as const);
+}
+
+export function reconcile(input: unknown, observed: unknown) {
+  return compareBalances(
+    replay(input).balances,
+    scenario.shape.opening.parse(observed),
+  );
 }
 
 export function replay(input: unknown) {
