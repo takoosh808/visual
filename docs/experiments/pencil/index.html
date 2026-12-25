@@ -931,12 +931,12 @@
     function persist() {
       if (!chapter) return Promise.resolve(true);
       if (blocked) return Promise.resolve(false);
-      const state = structuredClone({
-        prediction,
+      const state = {
+        prediction: prediction && { ...prediction },
         paid,
-        page: pageInk.strokes,
-        ledger: ledgerInk.strokes,
-      });
+        page: pageInk.snapshot(),
+        ledger: ledgerInk.snapshot(),
+      };
       announce("Saving…");
       const next = pending.then(async () => {
         if (blocked) return false;
@@ -969,7 +969,7 @@
         pen.stroke();
       }
       function point(event) {
-        return [
+        return Object.freeze([
           Math.max(
             0,
             Math.min(
@@ -984,7 +984,7 @@
               ((event.clientY - rect.top) * canvas.height) / rect.height,
             ),
           ),
-        ];
+        ]);
       }
       canvas.onpointerdown = (e) => {
         if (
@@ -1012,6 +1012,7 @@
       canvas.onlostpointercapture = (e) => {
         if (pointer !== e.pointerId) return;
         pointer = null;
+        Object.freeze(strokes.at(-1));
         if (canvas !== answer) void persist();
       };
       function repaint() {
@@ -1026,10 +1027,20 @@
         if (canvas !== answer) void persist();
       };
       return {
-        strokes,
+        hasInk: () => strokes.length > 0,
+        snapshot() {
+          // Completed strokes and their points are immutable. Only the captured stroke can grow.
+          const copy = strokes.slice();
+          if (pointer !== null)
+            copy[copy.length - 1] = Object.freeze(copy.at(-1).slice());
+          return copy;
+        },
         active: () => pointer !== null,
         restore(saved) {
-          for (const stroke of saved) strokes.push(stroke);
+          for (const stroke of saved)
+            strokes.push(
+              Object.freeze(stroke.map((point) => Object.freeze(point))),
+            );
           repaint();
         },
       };
@@ -1076,7 +1087,7 @@
         ledgerInk.active()
       )
         return;
-      if (!answer.hidden && !answerInk.strokes.length) {
+      if (!answer.hidden && !answerInk.hasInk()) {
         statusLine.textContent = "Write your prediction or choose Type.";
         return;
       }
@@ -1092,7 +1103,7 @@
       if (!prediction) {
         prediction = answer.hidden
           ? { kind: "text", text: guess.value }
-          : { kind: "ink", strokes: answerInk.strokes };
+          : { kind: "ink", strokes: Object.freeze(answerInk.snapshot()) };
       } else paid = true;
       if (!(await persist())) return;
       busy = false;
