@@ -48,6 +48,8 @@ export async function verifyPractice(chromium, url) {
       assert.equal(await page.textContent("#friend"), "$10.00");
       await field(page, "start").click();
       await field(page, "reflection").waitFor();
+      await page.locator("#practice details summary").click();
+      await field(page, "note").waitFor();
       assert.equal(await field(page, "note").innerText(), prediction);
       assert.equal(await field(page, "reflection").inputValue(), reflection);
       assert.equal(await field(page, "ledger").innerText(), ledger);
