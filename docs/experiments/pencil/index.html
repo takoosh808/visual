@@ -1570,6 +1570,7 @@
       }
     }
     if (chapter) void resume();
+    chapter?.mountNavigation?.(finish);
     document.addEventListener("keydown", (event) => {
       if (
         event.repeat &&
