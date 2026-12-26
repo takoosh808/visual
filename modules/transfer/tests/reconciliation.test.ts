@@ -1,3 +1,4 @@
+﻿import fc from "fast-check";
 import { expect, test } from "vitest";
 import { reconcile } from "../src/public.js";
 
@@ -43,4 +44,34 @@ test("rejects malformed observations and invalid replay input", () => {
   ])
     expect(() => reconcile(scenario, observed)).toThrow();
   expect(() => reconcile({}, scenario.opening)).toThrow();
+});
+
+test("repairing an observation after a refusal and return preserves the ledger", () => {
+  const ledger = {
+    opening: scenario.opening,
+    attempts: [...scenario.attempts, { id: 3, from: "B", cents: 150 }],
+  };
+  const original = structuredClone(ledger);
+  const expected = { A: 750, B: 250 };
+  fc.assert(
+    fc.property(
+      fc
+        .integer({ min: 0, max: ledger.opening.A })
+        .filter((a) => a !== expected.A),
+      (a) => {
+        const observed = { A: a, B: ledger.opening.A - a };
+        const mismatch = reconcile(ledger, observed);
+        expect(mismatch.matches).toBe(false);
+        expect(mismatch.expected).toEqual(expected);
+        const repair = {
+          A: observed.A - mismatch.difference.A,
+          B: observed.B - mismatch.difference.B,
+        };
+        expect(repair).toEqual(expected);
+        expect(reconcile(ledger, repair).matches).toBe(true);
+        expect(ledger).toEqual(original);
+      },
+    ),
+    { seed: 14 },
+  );
 });
