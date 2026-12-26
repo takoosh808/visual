@@ -42,6 +42,8 @@ Maintain Markdown only in docs/PRD.md, docs/product-brief.md and the docs/resear
 
 Create small, reviewable branches and pull requests. Include purpose, changes, checks, limitations and screenshots for visible changes. Continue independent work while reviews are pending. Identify dependencies in stacked pull requests. Leave final pull request review, approval and merging to the owner. Never push feature changes directly to main.
 
+For requested development cycles, read docs/decisions/development-cycles.md before planning.
+
 ## Independent peer sessions
 
 Four independent Codex sessions share responsibility for delivery. Each peer owns a separate worktree, branch, tests and PR. No peer directs the others or approves merges. Never edit from the inherited primary checkout during parallel work. Verify the absolute worktree, branch and current origin/main before starting. Respect the same scoped permissions and repository rules in every session.
