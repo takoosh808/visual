@@ -58,6 +58,16 @@ function workspace(root: History, forks: Fork[]) {
     return {
       id,
       inspect: () => replay(history(id)),
+      records() {
+        const input = history(id);
+        const declined = new Set(replay(input).declined);
+        return input.attempts.map((row) => ({
+          ...directed(row),
+          outcome: declined.has(row.id)
+            ? ("declined" as const)
+            : ("completed" as const),
+        }));
+      },
       share: (selection: unknown = {}) => encode(history(id), [], selection),
       append: (value: unknown) =>
         commit(id, [...history(id).attempts, attempt.parse(value)]),

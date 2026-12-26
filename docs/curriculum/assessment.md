@@ -14,26 +14,6 @@ Once the page is still, ask "Which account is yours? How can you tell?" Note the
 
 Separately check keyboard focus during loading and the finished page with reduced motion. Record hidden controls, lost focus or unreadable amounts as interface issues. Keep these checks separate from learner evidence.
 
-## Reopen the illustrated lunch payment
-
-Before the first look, explain that anyone using the same browser profile can see the saved answer and drawings. Use fictional details. Obtain consent for local saving and observer notes. Agree when to discard the disposable profile. Keep handwriting, answer text and screenshots out of the notes.
-
-Use the locally served chapter in a fresh profile. Bookmark its exact address, including the port. Look for **Ready**. If you see **Resumed locally**, switch to a clean profile without inspecting the earlier work. The standalone preview resets on reload and cannot measure recovery.
-
-After the first look, read one prompt at a time. Let the learner write or type. Leave the optional drawing tasks out if drawing is inaccessible.
-
-1. "What do you expect each balance and the total to be after lunch is repaid? Keep your prediction, then pause before paying."
-2. "How can you tell what you've kept so far? If you'd like, make a small mark on the worksheet that you'll recognize later."
-3. "Repay your friend once. Show me how you'd check what happened. How does it compare with your prediction?"
-
-Wait for the learner's explanation before naming the ledger. If they need help finding it, record that cue. Offer a different optional mark in the ledger. Wait for **Saved locally** after the last change. Close the tab, reopen the bookmark in the same profile and wait for **Resumed locally**.
-
-> What came back? Show me which parts you made and which parts the bank recorded. How would you decide whether you still owe your friend?
-
-Observe whether the learner distinguishes the kept answer, their own marks and the payment record. Note any confusion between drawing on the page and writing in the answer area. If they switch modes, only the answer visible when they choose **Keep my prediction** should return. Check each optional mark only if the learner made it.
-
-If saving fails or expected work is missing, pause before further edits or payment. Check the address and profile. Record the interruption separately from the learner's reasoning. This single payment can show how a learner checks a record after reopening. Leave refusal, independent practice and delayed recall for separate trials.
-
 ## When to observe
 
 - **Before instruction**, record what the learner already understands about the two accounts and what they expect a transfer to do.
