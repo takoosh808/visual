@@ -19,7 +19,7 @@ Approved in interview round six on 2026-12-24. These are product choices. Resear
 10. Prototype Python first and SQL second. Python remains optional and subject to browser validation.
 11. Progress from reading and editing examples to building independent programs in isolation.
 12. Gradually support editing equivalent representations of the same operation. Verify which edits preserve meaning before committing to round trips.
-13. Start with a simple classroom inside the giant Etch A Sketch. Let students inspect deeper layers. The creator's mockup guides layout.
+13. Draw the whole classroom by hand, including the controls. Animate a pencil drawing each element as it loads. Let students inspect deeper layers.
 14. Support tactile manipulation, click or tap alternatives and keyboard operation.
 15. Show consequences through objects and accessible contextual feedback. Use sound only where appropriate.
 
