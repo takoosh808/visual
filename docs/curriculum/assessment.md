@@ -46,6 +46,20 @@ After the learner finishes, ask "A classmate missed what happened. What would yo
 
 The poster bill overlaps with [Back at the club table](reopen-practice.md). Treat that exercise as follow-up practice for this learner. Use unfamiliar roles and amounts for delayed assessment.
 
+## Trace an earlier attempt
+
+Wait until the independent attempt and its explanation are complete. If there are several entries, choose one that came before the latest payment. Refer to it by round and position. Keep the outcome out of the question.
+
+> A classmate thinks the balances on the cards tell us what happened that time. How would you check?
+
+Wait without pointing. Note which record the learner chooses and what they can explain before opening it. If they need help, ask "What could you compare?" Record that cue separately. If the learner can only reach the record with help, describe the access barrier.
+
+Listen for the parties, direction, amount and outcome. Record whether the learner uses evidence from both accounts at that moment and can distinguish those figures from the current round. Reading a status label alone leaves the balance comparison unobserved.
+
+If a refusal occurred, ask "What evidence would you use to explain that decision?" If none occurred, reserve this question for a separate exercise. In a disposable profile after the trial, invite the learner to predict and try a payment larger than the chosen account can cover. Ask them to explain the result from the record. Mark this as prompted practice.
+
+After reopening, ask the learner to locate the same event and explain how they recognized it. If two entries look alike, note what distinguishes them. Record retrieval and reasoning separately.
+
 ## When to observe
 
 - **Before instruction**, record what the learner already understands about the two accounts and what they expect a transfer to do.
