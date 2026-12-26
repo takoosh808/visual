@@ -437,11 +437,14 @@
       width: min(94vw, 810px);
       max-width: 94vw;
       padding: clamp(16px, 3vw, 34px);
-      background: var(--grain), #fff8e3;
+      background: linear-gradient(#fff8e3db, #fff8e3db), var(--grain), #fff8e3;
       font-size: 0.95rem;
     }
     #practice header {
       justify-content: space-between;
+    }
+    #practice-title:focus {
+      outline: none;
     }
     #practice-title {
       margin: 0;
@@ -781,7 +784,7 @@
     </form>
     <p role="status"></p>
     <button id="practice-start" hidden aria-haspopup="dialog">
-      Try it on your own ?
+      Try it on your own →
     </button>
     <footer>
       <span
@@ -847,8 +850,8 @@
     aria-describedby="practice-task"
   >
     <header>
-      <span>CHAPTER 01 ? ON YOUR OWN</span>
-      <button id="practice-back">? Back to lunch</button>
+      <span>CHAPTER 01 · ON YOUR OWN</span>
+      <button id="practice-back">← Back to lunch</button>
     </header>
     <h2 id="practice-title" tabindex="-1" autofocus></h2>
     <p id="practice-task"></p>
@@ -899,7 +902,7 @@
         hidden
       ></ol>
       <button id="practice-again" hidden>
-        Start another round ? keep records
+        Start another round · keep records
       </button>
       <form id="practice-review" hidden>
         <label for="practice-reflection" id="reflection-label"></label>
@@ -909,6 +912,9 @@
           maxlength="500"
           required
         ></textarea>
+        <p id="practice-unsaved" role="status" hidden>
+          Explanation not saved yet.
+        </p>
         <button id="practice-check">
           Save explanation &amp; check payment
         </button>
@@ -916,7 +922,7 @@
     </section>
     <p role="status" id="practice-status" tabindex="-1"></p>
     <small
-      >Practice money ? Kept work is visible to anyone using this browser
+      >Practice money · Kept work is visible to anyone using this browser
       profile.</small
     >
   </dialog>

@@ -51,6 +51,10 @@ function setup() {
   }
   for (const input of [prediction, reflection, amount])
     input.oninput = () => input.setCustomValidity("");
+  function showDraft() {
+    field("unsaved").hidden = reflection.value === state.reflection;
+  }
+  reflection.addEventListener("input", showDraft);
   field("back").onclick = () => dialog.close();
   dialog.oncancel = (event) => {
     if (busy) event.preventDefault();
@@ -60,6 +64,7 @@ function setup() {
     plan.hidden = !!state.prediction;
     work.hidden = !plan.hidden;
     field("note").textContent = state.prediction;
+    showDraft();
     ledger.replaceChildren();
     for (const [index, attempts] of state.rounds.entries()) {
       const result = replay({ opening, attempts });
@@ -111,7 +116,10 @@ function setup() {
     state = next;
     render();
     lock(false);
-    status.textContent = "Saved locally. " + message;
+    status.textContent =
+      "Saved locally. " +
+      message +
+      (field("unsaved").hidden ? "" : " Explanation not saved yet.");
     focus.focus();
   }
   function validate(input, message) {
@@ -186,12 +194,14 @@ function setup() {
       prediction.value = state.prediction;
       reflection.value = state.reflection;
       render();
+      lock(false);
       status.textContent = session.initial ? "Resumed locally" : "Ready";
     } catch {
-      status.textContent =
-        "Not saved. Could not open practice. Reload to try again.";
-    } finally {
-      lock(false);
+      session = null;
+      plan.hidden = work.hidden = true;
+      busy = field("back").disabled = false;
+      status.textContent = "Not saved. Close and reopen practice to try again.";
+      field("back").focus();
     }
   };
 }
