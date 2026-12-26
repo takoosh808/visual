@@ -75,6 +75,49 @@ async function checkRestored(page, expected) {
   assert.equal(await note(page).inputValue(), prediction);
   assert.deepEqual(await records(page), expected);
 }
+async function checkInterruptedSave(page, committed) {
+  const balances = page.locator("output");
+  const before = await balances.textContent();
+  await page.evaluate(() => {
+    const store = IDBObjectStore.prototype;
+    const put = store.put;
+    store.put = function (...args) {
+      store.put = put;
+      const request = put.apply(this, args);
+      // A successful request still belongs to a transaction that can abort.
+      request.addEventListener("success", () => {
+        request.transaction.abort();
+        window.abortedAfterWrite = true;
+      });
+      return request;
+    };
+  });
+  await submit(page, "A");
+  await status(page, "Not saved");
+  assert.equal(await page.evaluate(() => window.abortedAfterWrite), true);
+  assert.equal(await balances.textContent(), before);
+  assert.deepEqual(await records(page), committed);
+  await page.reload();
+  await checkRestored(page, committed);
+  assert.equal(await balances.textContent(), before);
+}
+
+async function checkBlockedStorage(page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      get() {
+        throw new DOMException("Storage blocked", "SecurityError");
+      },
+    });
+  });
+  await page.reload();
+  await status(page, "Cannot open local practice");
+  assert.ok(await note(page).isDisabled());
+  assert.ok(await page.locator("form button").isDisabled());
+  assert.deepEqual(await records(page), []);
+  await page.close();
+}
+
 let finalRecords;
 const first = await launch(profile, async (open) => {
   const a = await open();
@@ -129,14 +172,18 @@ assert.throws(() => process.kill(first, 0), { code: "ESRCH" });
 const second = await launch(profile, async (open) => {
   const page = await open();
   await checkRestored(page, finalRecords);
-  await submit(page, "A");
-  await status(page, "Saved locally");
-  assert.equal((await records(page)).length, 3);
+  await checkInterruptedSave(page, finalRecords);
+  await checkBlockedStorage(page);
+  const reopened = await open();
+  await checkRestored(reopened, finalRecords);
+  await submit(reopened, "A");
+  await status(reopened, "Saved locally");
+  assert.equal((await records(reopened)).length, 3);
 });
 assert.notEqual(first, second);
 await launch(await fresh(), async (open) => checkFresh(await open()));
 assert.deepEqual(errors, []);
 assert.deepEqual(requests, []);
 console.log(
-  "PASS: reload, stale tab, process restart, continued play, fresh profile and request allowlist",
+  "PASS: reload, stale tab, process restart, aborted write, blocked storage, continued play, fresh profile and request allowlist",
 );
