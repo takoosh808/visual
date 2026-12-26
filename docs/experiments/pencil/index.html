@@ -432,6 +432,109 @@
         width: 100%;
       }
     }
+
+    #practice {
+      width: min(94vw, 810px);
+      max-width: 94vw;
+      padding: clamp(16px, 3vw, 34px);
+      background: var(--grain), #fff8e3;
+      font-size: 0.95rem;
+    }
+    #practice header {
+      justify-content: space-between;
+    }
+    #practice-title {
+      margin: 0;
+      color: #155f58;
+      font-size: 1.85em;
+      line-height: 1.1;
+      text-decoration: underline #eaa33b 4px;
+      text-underline-offset: 5px;
+    }
+    #practice-balances {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5%;
+      text-align: center;
+      margin: 1em 0;
+    }
+    #practice-balances > div {
+      padding: 0.45em;
+      border: 3px solid var(--ink);
+      border-radius: 10px 4px 15px 7px;
+      background: #d6efe4;
+      transform: rotate(-1.5deg);
+      box-shadow: 2px 3px #74432555;
+    }
+    #practice-balances > div + div {
+      background: #ffdec4;
+      transform: rotate(1.5deg);
+    }
+    #practice-start,
+    #practice button:not(#practice-back) {
+      color: #412914;
+      background: #ffdc76;
+      font-weight: bold;
+      border: 3px solid var(--ink);
+      border-radius: 6px 11px 5px 9px;
+      text-decoration: none;
+    }
+    #practice-start {
+      margin: 0 0 14px;
+    }
+    #practice label {
+      font-size: 1em;
+    }
+    #practice input,
+    #practice select {
+      font: inherit;
+      color: #194b72;
+      width: 100%;
+      background: #fffdf4;
+      border: 2px solid #8b5836;
+      border-radius: 5px;
+      padding: 6px;
+    }
+    #practice-transfer {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      align-items: end;
+      gap: 12px;
+    }
+    #practice-transfer label {
+      min-width: 0;
+    }
+    #practice-ledger {
+      background: repeating-linear-gradient(#fffdf4 0 29px, #b4cfd4 29px 30px);
+      line-height: 30px;
+      padding: 6px 8px 6px 2em;
+      border-left: 3px solid #e89488;
+      margin: 0.6em 0;
+      max-height: 10em;
+      overflow: auto;
+    }
+    #practice #practice-again {
+      background: #d6efe4;
+      margin-bottom: 12px;
+    }
+    #practice details {
+      margin-bottom: 0.7em;
+      color: #194b72;
+    }
+    #practice-status {
+      color: #165050;
+    }
+    @media (max-width: 610px) {
+      #practice-transfer {
+        grid-template-columns: 1fr;
+      }
+      #practice header {
+        gap: 0;
+      }
+      #practice-back {
+        padding-inline: 0;
+      }
+    }
   </style>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -677,6 +780,9 @@
       </button>
     </form>
     <p role="status"></p>
+    <button id="practice-start" hidden aria-haspopup="dialog">
+      Try it on your own ?
+    </button>
     <footer>
       <span
         ><span id="privacy">Practice money · Resets on reload</span> <br /><span
@@ -734,6 +840,85 @@
       <small id="ledger-save" role="status"></small
       ><button id="back" autofocus>Back to the worksheet</button>
     </div>
+  </dialog>
+  <dialog
+    id="practice"
+    aria-labelledby="practice-title"
+    aria-describedby="practice-task"
+  >
+    <header>
+      <span>CHAPTER 01 ? ON YOUR OWN</span>
+      <button id="practice-back">? Back to lunch</button>
+    </header>
+    <h2 id="practice-title" tabindex="-1" autofocus></h2>
+    <p id="practice-task"></p>
+    <div id="practice-balances">
+      <div><span id="name-A"></span><strong id="balance-A"></strong></div>
+      <div><span id="name-B"></span><strong id="balance-B"></strong></div>
+    </div>
+    <form id="practice-plan" hidden>
+      <label for="practice-prediction" id="prediction-label"></label>
+      <textarea
+        id="practice-prediction"
+        rows="2"
+        maxlength="500"
+        required
+      ></textarea>
+      <button id="practice-keep">Keep my prediction</button>
+    </form>
+    <section id="practice-work" hidden>
+      <details>
+        <summary>My prediction</summary>
+        <p id="practice-note"></p>
+      </details>
+      <form id="practice-transfer">
+        <label
+          >Payment direction
+          <select id="practice-from" required>
+            <option value="">Choose a direction</option>
+            <option value="A"></option>
+            <option value="B"></option>
+          </select>
+        </label>
+        <label
+          >Amount ($)
+          <input
+            id="practice-amount"
+            type="text"
+            inputmode="decimal"
+            maxlength="12"
+            required
+          />
+        </label>
+        <button id="practice-send">Pay</button>
+      </form>
+      <ol
+        id="practice-ledger"
+        aria-label="Practice ledger"
+        tabindex="0"
+        hidden
+      ></ol>
+      <button id="practice-again" hidden>
+        Start another round ? keep records
+      </button>
+      <form id="practice-review" hidden>
+        <label for="practice-reflection" id="reflection-label"></label>
+        <textarea
+          id="practice-reflection"
+          rows="2"
+          maxlength="500"
+          required
+        ></textarea>
+        <button id="practice-check">
+          Save explanation &amp; check payment
+        </button>
+      </form>
+    </section>
+    <p role="status" id="practice-status" tabindex="-1"></p>
+    <small
+      >Practice money ? Kept work is visible to anyone using this browser
+      profile.</small
+    >
   </dialog>
   <svg id="pencil" hidden viewBox="0 0 147 147" aria-hidden="true">
     <path d="M1 146L14 108 103 18 130 45 39 133Z" fill="#ffda9b" />
@@ -1165,6 +1350,10 @@
         b +
         ". Check the ledger.";
       primary.hidden = true;
+      if (chapter) {
+        get("#practice-start").hidden = false;
+        get("#practice-start").onclick = chapter.showPractice;
+      }
     }
     async function resume() {
       get("#privacy").textContent =

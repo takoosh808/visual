@@ -1,0 +1,202 @@
+import { replay } from "../../../../modules/transfer/src/public.ts";
+import { challenge } from "./challenge.mjs";
+import { openPractice } from "./storage.mjs";
+
+const { opening, accounts, target } = challenge;
+const money = (cents) => "$" + (cents / 100).toFixed(2);
+const other = (key) => (key === "A" ? "B" : "A");
+const direction = (key) => accounts[key] + " → " + accounts[other(key)];
+
+function feedback({ completed, balances }) {
+  if (
+    completed.length === 1 &&
+    completed[0].from === target.from &&
+    completed[0].cents === target.cents
+  )
+    return "Your record shows one payment matching the bill. Compare both balances with your prediction.";
+  const expected = replay({
+    opening,
+    attempts: [{ id: 1, ...target }],
+  }).balances;
+  if (balances.A === expected.A && balances.B === expected.B)
+    return "The balances match, but the records show more than one payment. Can you settle it in one?";
+  return "The records don’t match the bill yet. Review the latest round and try again.";
+}
+
+function setup() {
+  const byId = (id) => document.getElementById(id);
+  const field = (id) => byId("practice-" + id);
+  const dialog = byId("practice");
+  const plan = field("plan"),
+    work = field("work"),
+    review = field("review");
+  const prediction = field("prediction"),
+    reflection = field("reflection");
+  const from = field("from"),
+    amount = field("amount"),
+    ledger = field("ledger");
+  const status = field("status");
+  let session,
+    state,
+    busy = false;
+  field("title").textContent = challenge.title;
+  field("task").textContent = challenge.task;
+  byId("prediction-label").textContent = challenge.prediction;
+  byId("reflection-label").textContent = challenge.reflection;
+  for (const key of ["A", "B"]) {
+    byId("name-" + key).textContent = accounts[key];
+    byId("balance-" + key).textContent = money(opening[key]);
+    from.querySelector('option[value="' + key + '"]').textContent =
+      direction(key);
+  }
+  for (const input of [prediction, reflection, amount])
+    input.oninput = () => input.setCustomValidity("");
+  field("back").onclick = () => dialog.close();
+  dialog.oncancel = (event) => {
+    if (busy) event.preventDefault();
+  };
+
+  function render() {
+    plan.hidden = !!state.prediction;
+    work.hidden = !plan.hidden;
+    field("note").textContent = state.prediction;
+    ledger.replaceChildren();
+    for (const [index, attempts] of state.rounds.entries()) {
+      const result = replay({ opening, attempts });
+      const declined = new Set(result.declined);
+      for (const row of attempts) {
+        const line = document.createElement("li");
+        line.textContent =
+          "Round " +
+          (index + 1) +
+          " · " +
+          direction(row.from) +
+          " · " +
+          money(row.cents) +
+          (declined.has(row.id)
+            ? " · Declined (insufficient funds)"
+            : " · Paid");
+        ledger.append(line);
+      }
+      if (attempts === state.rounds.at(-1)) {
+        for (const key of ["A", "B"])
+          byId("balance-" + key).textContent = money(result.balances[key]);
+        field("again").hidden = review.hidden = !attempts.length;
+      }
+    }
+    ledger.hidden = !ledger.childElementCount;
+    ledger.scrollTop = ledger.scrollHeight;
+  }
+
+  function lock(value) {
+    busy = plan.inert = work.inert = field("back").disabled = value;
+  }
+  async function save(next, message, focus) {
+    if (busy) return;
+    lock(true);
+    status.textContent = "Saving…";
+    try {
+      await session.save(next);
+    } catch {
+      lock(false);
+      for (const button of dialog.querySelectorAll(
+        "form button,#practice-again",
+      ))
+        button.disabled = true;
+      status.textContent =
+        "Not saved. Keep a copy of your work and reload to check the latest version.";
+      status.focus();
+      return;
+    }
+    state = next;
+    render();
+    lock(false);
+    status.textContent = "Saved locally. " + message;
+    focus.focus();
+  }
+  function validate(input, message) {
+    if (!input.value.trim()) input.setCustomValidity(message);
+    return input.reportValidity();
+  }
+  plan.onsubmit = (event) => {
+    event.preventDefault();
+    if (validate(prediction, "Write a prediction first."))
+      void save(
+        { ...state, prediction: prediction.value },
+        "Prediction kept.",
+        from,
+      );
+  };
+  field("transfer").onsubmit = (event) => {
+    event.preventDefault();
+    const text = amount.value.trim();
+    const [dollars, fraction = ""] = text.split(".");
+    const cents = Number(dollars) * 100 + Number(fraction.padEnd(2, "0"));
+    if (!/^(?:\d+|\d*\.\d{1,2})$/.test(text) || cents <= 0) {
+      amount.setCustomValidity(
+        "Enter a positive dollar amount with up to two decimal places.",
+      );
+      amount.reportValidity();
+      return;
+    }
+    const current = state.rounds.at(-1);
+    const id = current.length + 1;
+    const attempts = [...current, { id, from: from.value, cents }];
+    const result = replay({ opening, attempts });
+    const message = [
+      result.declined.includes(id) ? "Declined. Insufficient funds." : "Paid.",
+      ...["A", "B"].map(
+        (key) => accounts[key] + " " + money(result.balances[key]) + ".",
+      ),
+    ].join(" ");
+    void save(
+      { ...state, rounds: state.rounds.with(-1, attempts) },
+      message,
+      status,
+    );
+  };
+  field("again").onclick = () => {
+    void save(
+      { ...state, rounds: [...state.rounds, []] },
+      "New round. Both accounts are back at their opening balances.",
+      from,
+    );
+  };
+  review.onsubmit = (event) => {
+    event.preventDefault();
+    if (validate(reflection, "Write your explanation first."))
+      void save(
+        { ...state, reflection: reflection.value },
+        feedback(replay({ opening, attempts: state.rounds.at(-1) })),
+        status,
+      );
+  };
+  return async () => {
+    dialog.showModal();
+    if (session) return;
+    status.textContent = "Opening…";
+    lock(true);
+    try {
+      session = await openPractice();
+      state = session.initial ?? {
+        prediction: "",
+        rounds: [[]],
+        reflection: "",
+      };
+      prediction.value = state.prediction;
+      reflection.value = state.reflection;
+      render();
+      status.textContent = session.initial ? "Resumed locally" : "Ready";
+    } catch {
+      status.textContent =
+        "Not saved. Could not open practice. Reload to try again.";
+    } finally {
+      lock(false);
+    }
+  };
+}
+let open;
+export function showPractice() {
+  open ??= setup();
+  return open();
+}
