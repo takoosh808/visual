@@ -1,4 +1,4 @@
-﻿import { expect, test } from "vitest";
+import { expect, test } from "vitest";
 import {
   importExperiment,
   reconcile,
@@ -41,4 +41,37 @@ test("a reopened branch reconciles after editing and survives another save", () 
   expect(reopened.session.branch(sibling.id).inspect()).toEqual(
     sibling.inspect(),
   );
+});
+
+test("a rejected edit after reopening keeps recovery and sharing isolated", () => {
+  const opening = { A: 400, B: 0 };
+  const first = { id: 1, from: "A", cents: 450 };
+  const second = { id: 2, from: "A", cents: 80 };
+  const original = startSession({ opening, attempts: [first, second] });
+  const draft = original.experiment(2);
+  const privateNote = "retain locally";
+  const saved = original.shareTimeline({ selectedNotes: [privateNote] });
+  const { session, notes } = importExperiment(saved);
+  const resumed = session.branch(draft.id);
+  expect(() => resumed.replace(0, second)).toThrow();
+  expect(session.shareTimeline({ selectedNotes: notes })).toEqual(saved);
+
+  const retry = resumed.experiment(2);
+  const correction = { ...first, cents: 350 };
+  retry.replace(0, correction);
+  const edited = { opening, attempts: [correction, second] };
+  const standalone = importExperiment(retry.share());
+  expect(standalone.notes).toEqual([]);
+  expect(standalone.session.compare()).toHaveLength(1);
+  expect(standalone.session.inspect()).toEqual(replay(edited));
+
+  const timeline = session.shareTimeline();
+  expect(timeline).not.toContain(privateNote);
+  const restored = importExperiment(timeline).session;
+  expect(restored.records()).toEqual(original.records());
+  expect(restored.branch(draft.id).records()).toEqual(draft.records());
+  const recovered = restored.branch(retry.id);
+  expect(recovered.records()).toEqual(standalone.session.records());
+  expect(reconcile(edited, recovered.inspect().balances).matches).toBe(true);
+  expect(recovered.inspect().balances).toEqual({ A: 50, B: 350 });
 });
