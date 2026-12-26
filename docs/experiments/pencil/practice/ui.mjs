@@ -1,4 +1,4 @@
-import { replay } from "../../../../modules/transfer/src/public.ts";
+import { replay, startSession } from "../../../../modules/transfer/src/public.ts";
 import { challenge } from "./challenge.mjs";
 import { openPractice } from "./storage.mjs";
 
@@ -44,6 +44,7 @@ function setup() {
   byId("prediction-label").textContent = challenge.prediction;
   byId("reflection-label").textContent = challenge.reflection;
   for (const key of ["A", "B"]) {
+    byId("inspect-name-" + key).textContent = accounts[key];
     byId("name-" + key).textContent = accounts[key];
     byId("balance-" + key).textContent = money(opening[key]);
     from.querySelector('option[value="' + key + '"]').textContent =
@@ -60,6 +61,19 @@ function setup() {
     if (busy) event.preventDefault();
   };
 
+  function inspect(attempts, step, title, summary) {
+    const timeline = startSession({ opening, attempts });
+    const before = timeline.inspectStep(step).balances;
+    const after = timeline.inspectStep(step + 1).balances;
+    byId("inspect-title").textContent = title;
+    byId("inspect-summary").textContent = summary;
+    for (const key of ["A", "B"]) {
+      byId("inspect-before-" + key).textContent = money(before[key]);
+      byId("inspect-after-" + key).textContent = money(after[key]);
+    }
+    field("inspect").showModal();
+  }
+
   function render() {
     plan.hidden = !!state.prediction;
     work.hidden = !plan.hidden;
@@ -69,18 +83,22 @@ function setup() {
     for (const [index, attempts] of state.rounds.entries()) {
       const result = replay({ opening, attempts });
       const declined = new Set(result.declined);
-      for (const row of attempts) {
+      for (const [step, row] of attempts.entries()) {
         const line = document.createElement("li");
-        line.textContent =
-          "Round " +
-          (index + 1) +
-          " · " +
+        const button = document.createElement("button");
+        const title = "Round " + (index + 1) + " \u00b7 Attempt " + (step + 1);
+        const summary =
           direction(row.from) +
           " · " +
           money(row.cents) +
           (declined.has(row.id)
             ? " · Declined (insufficient funds)"
             : " · Paid");
+        button.type = "button";
+        button.textContent = title + " \u00b7 " + summary;
+        button.setAttribute("aria-haspopup", "dialog");
+        button.onclick = () => inspect(attempts, step, title, summary);
+        line.append(button);
         ledger.append(line);
       }
       if (attempts === state.rounds.at(-1)) {

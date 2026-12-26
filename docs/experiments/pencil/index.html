@@ -433,6 +433,7 @@
       }
     }
 
+    #practice-inspect,
     #practice {
       width: min(94vw, 810px);
       max-width: 94vw;
@@ -473,6 +474,7 @@
       background: #ffdec4;
       transform: rotate(1.5deg);
     }
+    #inspect-close,
     #practice-start,
     #practice button:not(#practice-back) {
       color: #412914;
@@ -515,6 +517,45 @@
       margin: 0.6em 0;
       max-height: 10em;
       overflow: auto;
+    }
+    #practice #practice-ledger button {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 0;
+      line-height: 30px;
+      font-weight: normal;
+      color: #155f58;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    #practice #practice-ledger button:is(:hover, :focus-visible) {
+      background: #ffedb1;
+    }
+    #practice-inspect {
+      width: min(94vw, 550px);
+    }
+    #inspect-title {
+      color: #155f58;
+      margin: 0;
+      font-size: 1.4em;
+    }
+    #practice-inspect table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(16px, 4vw, 21px);
+    }
+    #practice-inspect :is(th, td) {
+      border-bottom: 2px solid #b4cfd4;
+      padding: 8px 3px;
+      text-align: right;
+    }
+    #practice-inspect th:first-child {
+      text-align: left;
+    }
+    #practice-inspect td {
+      white-space: nowrap;
     }
     #practice #practice-again {
       background: #d6efe4;
@@ -925,6 +966,35 @@
       >Practice money · Kept work is visible to anyone using this browser
       profile.</small
     >
+  </dialog>
+  <dialog id="practice-inspect" aria-labelledby="inspect-title" aria-describedby="inspect-summary">
+    <h2 id="inspect-title" tabindex="-1" autofocus></h2>
+    <p id="inspect-summary"></p>
+    <table aria-label="Account balances">
+      <thead>
+        <tr>
+          <th scope="col">Account</th>
+          <th scope="col">Before</th>
+          <th scope="col">After</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" id="inspect-name-A"></th>
+          <td id="inspect-before-A"></td>
+          <td id="inspect-after-A"></td>
+        </tr>
+        <tr>
+          <th scope="row" id="inspect-name-B"></th>
+          <td id="inspect-before-B"></td>
+          <td id="inspect-after-B"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>What changed between these two moments?</p>
+    <form method="dialog">
+      <button id="inspect-close">Back to records</button>
+    </form>
   </dialog>
   <svg id="pencil" hidden viewBox="0 0 147 147" aria-hidden="true">
     <path d="M1 146L14 108 103 18 130 45 39 133Z" fill="#ffda9b" />
