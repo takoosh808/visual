@@ -1,7 +1,10 @@
 import { replay } from "../../../modules/transfer/src/public.ts";
 import { open } from "./storage.mjs";
 
+import { showPractice } from "./practice/ui.mjs";
+
 window.chapter = {
+  showPractice,
   open,
   replay(paid) {
     return replay({

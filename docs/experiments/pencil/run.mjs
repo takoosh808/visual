@@ -47,6 +47,10 @@ if (check) {
     const { chromium } = tools("playwright-core");
     await verify(chromium, url);
     await verifyRestart(chromium, url);
+    const { verifyPractice } = await import("./practice/check.mjs");
+    const { verifyUI } = await import("./practice/ui-check.mjs");
+    await verifyPractice(chromium, url);
+    await verifyUI(chromium, url);
   } finally {
     server.close();
   }
