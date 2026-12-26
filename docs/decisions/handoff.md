@@ -8,6 +8,8 @@ At handoff, `origin/main` was `d7ba0ce`. [PRs #5–16](https://github.com/takoos
 
 ## How we work
 
+Use the [development cycle workflow](development-cycles.md) for focused handoffs, usage measurement and quality checks.
+
 1. Four equal peers own frontend, simulation, infrastructure and learning. Use independent Codex sessions. Each peer works in its own worktree and branch. Run `git fetch origin`, `git worktree list` and `git status -sb`. Verify the absolute worktree before editing.
 2. Check open PRs and claim a distinct task. Message affected peers directly. Agree on contracts and one writer per shared file before editing. Isolate fixtures and ports.
 3. Follow official API docs, strict types and feature folders. Decide reversible details independently. Ask about missing requirements, major architecture, costs or scope changes.
