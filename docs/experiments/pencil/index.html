@@ -670,7 +670,12 @@
     </form>
     <p role="status"></p>
     <footer>
-      <span data-sketch>Practice money · Resets on reload</span>
+      <span
+        ><span id="privacy">Practice money · Resets on reload</span> <br /><span
+          id="save"
+          role="status"
+        ></span
+      ></span>
       <button class="book" data-sketch>
         <svg class="bg art" aria-hidden="true" viewBox="0 0 110 130">
           <path d="M19 11L101 6 107 120 17 127Z" fill="#fff2c7" />
@@ -718,7 +723,8 @@
         <button aria-pressed="false">✎ Draw in ledger</button
         ><button hidden>Undo</button>
       </div>
-      <button id="back" autofocus>Back to the worksheet</button>
+      <small id="ledger-save" role="status"></small
+      ><button id="back" autofocus>Back to the worksheet</button>
     </div>
   </dialog>
   <svg id="pencil" hidden viewBox="0 0 147 147" aria-hidden="true">
@@ -868,6 +874,65 @@
     const statusLine = get("[role=status]");
     const action = get(".primary span");
 
+    const chapter = window.chapter;
+    const primary = get(".primary");
+    const form = get("form");
+    let session,
+      prediction = null,
+      paid = false,
+      blocked = false,
+      busy = false;
+    let pending = Promise.resolve();
+    function announce(message) {
+      get("#save").textContent = get("#ledger-save").textContent = message;
+    }
+    function lockEditing(value) {
+      form.inert = value;
+      for (const tools of document.querySelectorAll(".tools"))
+        tools.inert = value;
+    }
+    function failure(message) {
+      blocked = true;
+      for (const overlay of document.querySelectorAll(".overlay.active"))
+        overlay.classList.remove("active");
+      for (const toggle of document.querySelectorAll(
+        ".tools button[aria-pressed=true]",
+      ))
+        toggle.setAttribute("aria-pressed", "false");
+      lockEditing(true);
+      guess.readOnly = true;
+      guess.inert = false;
+      form.inert = false;
+      get("#mode").inert = true;
+      primary.disabled = true;
+      announce(message);
+    }
+    function persist() {
+      if (!chapter) return Promise.resolve(true);
+      if (blocked) return Promise.resolve(false);
+      const state = structuredClone({
+        prediction,
+        paid,
+        page: pageInk.strokes,
+        ledger: ledgerInk.strokes,
+      });
+      announce("Saving…");
+      const next = pending.then(async () => {
+        if (blocked) return false;
+        try {
+          await session.save(state);
+          if (next === pending) announce("Saved locally");
+          return true;
+        } catch {
+          failure(
+            "Not saved. Keep a copy of your work, then reload to check the latest version.",
+          );
+          return false;
+        }
+      });
+      pending = next;
+      return next;
+    }
     function pad(canvas, undo) {
       const pen = canvas.getContext("2d");
       const strokes = [];
@@ -884,12 +949,26 @@
       }
       function point(event) {
         return [
-          ((event.clientX - rect.left) * canvas.width) / rect.width,
-          ((event.clientY - rect.top) * canvas.height) / rect.height,
+          Math.max(
+            0,
+            Math.min(
+              canvas.width,
+              ((event.clientX - rect.left) * canvas.width) / rect.width,
+            ),
+          ),
+          Math.max(
+            0,
+            Math.min(
+              canvas.height,
+              ((event.clientY - rect.top) * canvas.height) / rect.height,
+            ),
+          ),
         ];
       }
       canvas.onpointerdown = (e) => {
         if (
+          blocked ||
+          busy ||
           pointer !== null ||
           e.button !== 0 ||
           canvas.classList.contains("locked")
@@ -910,48 +989,73 @@
         stroke.push(next);
       };
       canvas.onlostpointercapture = (e) => {
-        if (pointer === e.pointerId) pointer = null;
+        if (pointer !== e.pointerId) return;
+        pointer = null;
+        if (canvas !== answer) void persist();
       };
-      undo.onclick = () => {
-        if (pointer !== null) return;
-        strokes.pop();
+      function repaint() {
         pen.clearRect(0, 0, canvas.width, canvas.height);
         for (const stroke of strokes)
           stroke.forEach((p, i) => mark(stroke[Math.max(0, i - 1)], p));
+      }
+      undo.onclick = () => {
+        if (busy || blocked || pointer !== null || !strokes.length) return;
+        strokes.pop();
+        repaint();
+        if (canvas !== answer) void persist();
       };
-      return () => strokes.length > 0;
+      return {
+        strokes,
+        active: () => pointer !== null,
+        restore(saved) {
+          for (const stroke of saved) strokes.push(stroke);
+          repaint();
+        },
+      };
     }
-    for (const surface of document.querySelectorAll("main,.leaf")) {
+    function overlayPad(surface) {
       const canvas = surface.querySelector(".overlay");
       canvas.width = 1600;
       canvas.height = 1400;
       const [toggle, undo] = surface.querySelectorAll(".tools button");
       const label = toggle.textContent;
-      pad(canvas, undo);
+      const ink = pad(canvas, undo);
       toggle.onclick = () => {
         const active = canvas.classList.toggle("active");
         toggle.textContent = active ? "Done drawing" : label;
         toggle.setAttribute("aria-pressed", String(active));
         undo.hidden = !active;
       };
+      return ink;
     }
     const [write, type, undo] = document.querySelectorAll("#mode button");
     const answer = get("#answer");
-    const hasInk = pad(answer, undo);
-    function choose(typing) {
+    const answerInk = pad(answer, undo),
+      pageInk = overlayPad(get("main")),
+      ledgerInk = overlayPad(get(".leaf"));
+    function choose(typing, focus = true) {
       answer.hidden = undo.hidden = typing;
       guess.hidden = guess.disabled = !typing;
       type.setAttribute("aria-pressed", String(typing));
       write.setAttribute("aria-pressed", String(!typing));
       statusLine.textContent = "";
-      if (typing) guess.focus();
+      if (typing && focus) guess.focus();
     }
     write.onclick = () => choose(false);
     type.onclick = () => choose(true);
     guess.oninput = () => guess.setCustomValidity("");
-    get("form").onsubmit = (event) => {
+    form.onsubmit = async (event) => {
       event.preventDefault();
-      if (!answer.hidden && !hasInk()) {
+      if (
+        blocked ||
+        busy ||
+        paid ||
+        answerInk.active() ||
+        pageInk.active() ||
+        ledgerInk.active()
+      )
+        return;
+      if (!answer.hidden && !answerInk.strokes.length) {
         statusLine.textContent = "Write your prediction or choose Type.";
         return;
       }
@@ -960,32 +1064,101 @@
         guess.reportValidity();
         return;
       }
-      if (!guess.readOnly) {
-        guess.readOnly = true;
-        get("#mode").hidden = true;
-        answer.classList.add("locked");
-        get("#note").textContent = answer.hidden
-          ? "My prediction · " + guess.value
-          : "My prediction";
-        if (!answer.hidden) {
-          const copy = get("#copy");
-          copy.hidden = false;
-          copy.getContext("2d").drawImage(answer, 0, 0);
-        }
-        action.textContent = "Pay my friend $10 →";
-        statusLine.textContent = "Prediction kept. Ready to pay?";
-        get(".primary").focus();
-        return;
-      }
-      get("#you").textContent = "$15.00";
-      get("#friend").textContent = "$10.00";
-      get("#record").textContent =
-        "Lunch · $10.00 paid to your friend. You had $25.00 and now have $15.00. Your friend had $0.00 and now has $10.00.";
-      statusLine.textContent =
-        "Paid $10.00. You have $15.00 and your friend has $10.00. Check the ledger.";
-      get(".primary").hidden = true;
-      get(".book").focus();
+
+      busy = true;
+      primary.disabled = true;
+      lockEditing(true);
+      if (!prediction) {
+        prediction = answer.hidden
+          ? { kind: "text", text: guess.value }
+          : { kind: "ink", strokes: answerInk.strokes };
+      } else paid = true;
+      if (!(await persist())) return;
+      busy = false;
+      lockEditing(false);
+      primary.disabled = false;
+      render();
+      get(paid ? ".book" : ".primary").focus();
     };
+    function render() {
+      const replay = (done) =>
+        chapter
+          ? chapter.replay(done)
+          : done
+            ? { A: 1500, B: 1000 }
+            : { A: 2500, B: 0 };
+      const money = (cents) => "$" + (cents / 100).toFixed(2);
+      const current = replay(paid);
+      const a = money(current.A),
+        b = money(current.B);
+      get("#you").textContent = a;
+      get("#friend").textContent = b;
+      if (!prediction) return;
+
+      guess.readOnly = true;
+      get("#mode").hidden = true;
+      answer.classList.add("locked");
+      get("#note").textContent = answer.hidden
+        ? "My prediction · " + guess.value
+        : "My prediction";
+      if (!answer.hidden) {
+        const copy = get("#copy");
+        copy.hidden = false;
+        copy.getContext("2d").drawImage(answer, 0, 0);
+      }
+      action.textContent = "Pay my friend $10 →";
+      statusLine.textContent = "Prediction kept. Ready to pay?";
+
+      if (!paid) return;
+      const initial = replay(false);
+      get("#record").textContent =
+        "Lunch · $10.00 paid to your friend. You had " +
+        money(initial.A) +
+        " and now have " +
+        a +
+        ". Your friend had " +
+        money(initial.B) +
+        " and now has " +
+        b +
+        ".";
+      statusLine.textContent =
+        "Paid $10.00. You have " +
+        a +
+        " and your friend has " +
+        b +
+        ". Check the ledger.";
+      primary.hidden = true;
+    }
+    async function resume() {
+      get("#privacy").textContent =
+        "Kept predictions and drawings save in this browser profile. Anyone using it can see them. Clearing site data removes them.";
+      lockEditing(true);
+      get(".book").disabled = true;
+      announce("Opening…");
+      try {
+        session = await chapter.open();
+        const saved = session.initial;
+        if (saved) {
+          prediction = saved.prediction;
+          paid = saved.paid;
+          pageInk.restore(saved.page);
+          ledgerInk.restore(saved.ledger);
+          if (prediction) {
+            choose(prediction.kind === "text", false);
+            if (prediction.kind === "ink")
+              answerInk.restore(prediction.strokes);
+            else guess.value = prediction.text;
+          }
+        }
+        render();
+        announce(saved ? "Resumed locally" : "Ready");
+        lockEditing(false);
+        get(".book").disabled = false;
+      } catch {
+        failure("Not saved. Could not open local work. Reload to try again.");
+      }
+    }
+    if (chapter) void resume();
     document.addEventListener("keydown", (event) => {
       if (
         event.repeat &&
