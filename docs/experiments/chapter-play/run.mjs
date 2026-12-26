@@ -8,8 +8,9 @@ import assert from "node:assert/strict";
 const tools = createRequire(new URL("./dist/tools.cjs", import.meta.url));
 const { build } = tools("esbuild");
 const path = (file) => resolve(import.meta.dirname, file);
-async function bundle(file, A, B, cents) {
+async function bundle(file, A, B, cents, plugins = []) {
   await build({
+    plugins,
     entryPoints: [path("play.mjs")],
     alias: {
       workspace: resolve(
@@ -65,7 +66,27 @@ if (process.argv.includes("--check")) {
       .first()
       .waitFor();
 
-    await bundle("dist/sample.js", 700, 100, 400);
+    await bundle("dist/sample.js", 700, 100, 400, [
+      {
+        name: "measure-replay-work",
+        setup(builder) {
+          builder.onResolve({ filter: /transfer\/src\/public\.ts$/ }, (args) =>
+            args.namespace === "meter"
+              ? undefined
+              : { path: args.path, namespace: "meter" },
+          );
+          builder.onLoad({ filter: /.*/, namespace: "meter" }, (args) => ({
+            resolveDir: import.meta.dirname,
+            contents: `import {replay as simulate} from ${JSON.stringify(args.path)};
+          window.replayed = 0;
+          export function replay(input) {
+            window.replayed += input.attempts.length;
+            return simulate(input);
+          }`,
+          }));
+        },
+      },
+    ]);
     await page.route("**/dist/play.js", (route) =>
       route.fulfill({
         path: path("dist/sample.js"),
@@ -126,6 +147,10 @@ if (process.argv.includes("--check")) {
     await page.locator("summary").first().click();
     assert.equal(await records.first().innerText(), first);
     assert.match(await records.nth(1).innerText(), /Refused/);
+    assert.equal(
+      await page.evaluate(() => window.replayed),
+      await records.count(),
+    );
     await page.screenshot({ path: path("resumed.png"), fullPage: true });
     const stale = await context.newPage();
     stale.setDefaultTimeout(4000);

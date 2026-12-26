@@ -23,7 +23,7 @@ async function save(directions) {
     return false;
   }
 }
-const attempts = [];
+const directions = [];
 let current = opening;
 let selected;
 
@@ -90,15 +90,15 @@ get("#send").onclick = async () => {
   review.hidden = true;
   const choice = selected;
   selected = undefined;
-  if (!(await save([...attempts.map((row) => row.from), choice.from]))) return;
+  if (!(await save([...directions, choice.from]))) return;
   selected = choice;
   finish(append(choice.from));
 };
 function append(from) {
   const button = choices.querySelector('[data-from="' + from + '"]');
-  const id = attempts.length + 1;
-  attempts.push({ id, from, cents });
-  const result = replay({ opening, attempts });
+  const id = directions.length + 1;
+  const result = replay({ opening: current, attempts: [{ id, from, cents }] });
+  directions.push(from);
   const outcome = result.declined.includes(id) ? "Refused" : "Completed";
   const row = document.createElement("li");
   const details = document.createElement("details");
