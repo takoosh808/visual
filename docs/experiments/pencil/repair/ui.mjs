@@ -12,7 +12,7 @@ function feedback({ A, B }) {
     : "The copy still differs from the records.";
 }
 
-export function setupRepair() {
+function setupRepair() {
   const field = (id) => document.getElementById("repair-" + id);
   const dialog = document.getElementById("repair");
   const form = field("form");
@@ -50,7 +50,9 @@ export function setupRepair() {
     if (busy) event.preventDefault();
   };
   field("close").onclick = () => dialog.close();
-  field("start").onclick = async () => {
+  async function show(label) {
+    field("close").textContent =
+      typeof label === "string" ? label : "Back to problems";
     dialog.showModal();
     if (session) return;
     lock(true);
@@ -71,7 +73,7 @@ export function setupRepair() {
     } finally {
       lock(false);
     }
-  };
+  }
   form.oninput = (event) => {
     event.target.setCustomValidity("");
     field("unsaved").hidden = false;
@@ -113,4 +115,11 @@ export function setupRepair() {
       status.focus();
     }
   };
+  return show;
+}
+
+let open;
+export function showRepair(label) {
+  open ??= setupRepair();
+  return open(label);
 }
