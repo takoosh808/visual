@@ -45,6 +45,8 @@ if (check) {
     const { verify } = await import("./recovery.mjs");
     const { verifyRestart } = await import("./restart-check.mjs");
     const { chromium } = tools("playwright-core");
+    const { verifyNavigation } = await import("./navigation/check.mjs");
+    await verifyNavigation(chromium, url);
     await verify(chromium, url);
     await verifyRestart(chromium, url);
     const { verifyPractice } = await import("./practice/check.mjs");
