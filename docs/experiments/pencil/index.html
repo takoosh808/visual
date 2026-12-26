@@ -1,0 +1,1208 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Journey of $10 · Visual</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root,
+    button,
+    textarea,
+    dialog::backdrop {
+      cursor: var(--pencil-cursor, auto);
+    }
+    :root {
+      color: #49291d;
+      --ink: #61351e;
+      --paper: #fff6db;
+      font:
+        bold 21px/1.25 "Ink Free",
+        "Chalkboard SE",
+        "Comic Sans MS",
+        cursive;
+    }
+    body {
+      margin: 0;
+      background: #eab365;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 0;
+      overflow-x: hidden;
+    }
+    svg {
+      display: block;
+      overflow: visible;
+      fill: none;
+      stroke: var(--ink);
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-width: 4;
+    }
+    .art {
+      filter: url(#wax);
+    }
+    #grain,
+    #wood {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+    #grain {
+      z-index: 5;
+      background-repeat: repeat;
+      mix-blend-mode: overlay;
+      opacity: 0.72;
+    }
+    #wood {
+      stroke: #975028;
+      opacity: 0.34;
+      stroke-width: 2;
+    }
+    main {
+      width: min(90vw, 940px);
+      position: relative;
+      text-align: center;
+      padding: 36px 8% 24px;
+      padding-inline: min(8vw, 85px) min(6vw, 67px);
+      isolation: isolate;
+    }
+    .sheet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      filter: url(#wax) drop-shadow(3px 6px 0 #773c2344);
+    }
+    h1 {
+      font-size: clamp(32px, 5.7vw, 63px);
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+      margin: 6px 0;
+      position: relative;
+    }
+    h1 span {
+      color: #17665f;
+    }
+    p {
+      margin: 0.5em 0;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    header {
+      color: #84412e;
+    }
+    button,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      border: 0;
+      background: none;
+      padding: 7px 10px;
+      position: relative;
+    }
+    button:hover {
+      transform: rotate(-2deg) scale(1.04);
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    :focus-visible {
+      outline: 3px dashed #134a72;
+      outline-offset: 5px;
+    }
+    .rule {
+      height: 13px;
+      width: 75%;
+      margin: -7px auto 12px;
+    }
+    .story {
+      font-size: 1.15rem;
+    }
+    .scene {
+      display: grid;
+      grid-template-columns: 36% 28% 36%;
+      align-items: center;
+      margin: 25px auto 31px;
+    }
+    .card {
+      position: relative;
+      padding: 10% 0 8%;
+      transform: rotate(-3deg);
+      font-size: 1.12rem;
+    }
+    .card:last-child {
+      transform: rotate(3deg);
+    }
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .face {
+      width: 46%;
+      margin: 0 auto 3px;
+    }
+    strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1.1;
+    }
+    .cash {
+      width: 93%;
+      margin: auto;
+    }
+    form {
+      text-align: left;
+    }
+    label {
+      display: block;
+      font-size: 1.09rem;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 0.5em 0.65em;
+      border: 3px dashed #8b5836;
+      border-radius: 10px 5px 13px 7px;
+      background: #fffcf0af;
+      margin: 10px 0;
+      color: #194b72;
+      resize: vertical;
+    }
+    textarea::placeholder {
+      color: #755344;
+    }
+    .primary {
+      isolation: isolate;
+      min-width: 205px;
+      padding: 15px 22px;
+      display: block;
+      margin: 14px auto;
+    }
+    footer {
+      font-size: 0.8rem;
+      text-align: left;
+      color: #72412c;
+    }
+    .book {
+      width: 104px;
+      height: 121px;
+      transform: rotate(9deg);
+      isolation: isolate;
+      position: absolute;
+      right: -44px;
+      bottom: 77px;
+      font-size: 0.82rem;
+      padding: 0 0 28px 13px;
+    }
+    .book:hover {
+      transform: rotate(4deg) scale(1.06);
+    }
+    .star {
+      position: absolute;
+      width: 9%;
+      left: 4%;
+      top: 11%;
+      transform: rotate(-13deg);
+    }
+    .clip {
+      width: 7%;
+      position: absolute;
+      top: -14px;
+      right: 23%;
+    }
+    #pencil {
+      width: 147px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(3px 6px 1px #47241042);
+    }
+    dialog {
+      background: var(--paper);
+      color: inherit;
+      border: 4px solid var(--ink);
+      border-radius: 9px 16px 6px 13px;
+      max-width: min(90vw, 460px);
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+      background: #441e1366;
+    }
+    dialog button,
+    #reset {
+      text-decoration: underline;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 880px) {
+      main {
+        width: 94vw;
+        padding-right: 6vw;
+      }
+      .book {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 83px;
+        height: 98px;
+        flex-shrink: 0;
+        padding-bottom: 23px;
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 640px) {
+      :root {
+        font-size: 16px;
+      }
+      main {
+        padding-top: 23px;
+      }
+      .card {
+        font-size: 0.95rem;
+      }
+      strong {
+        font-size: 1.29rem;
+      }
+      .face {
+        width: 60%;
+      }
+      .star {
+        top: 6%;
+        left: -1%;
+      }
+      .clip {
+        right: 36%;
+        width: 11%;
+      }
+      .scene {
+        margin: 20px 0;
+      }
+      header {
+        font-size: 0.82rem;
+      }
+      h1 {
+        font-size: 7.8vw;
+      }
+      .story {
+        font-size: 1.05rem;
+      }
+    }
+
+    .ink {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .overlay.active {
+      pointer-events: auto;
+    }
+    .tools {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.87rem;
+    }
+    .tools button,
+    #mode button {
+      text-decoration: none;
+      color: #165050;
+      background: #d5efe2;
+      border: 2px solid #26564d;
+      border-radius: 9px 4px 8px 5px;
+      padding: 4px 10px;
+    }
+    .tools button[aria-pressed="true"],
+    #mode button[aria-pressed="true"] {
+      background: #ffdc76;
+      color: #4a2818;
+    }
+    #mode {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+      font-size: 0.86rem;
+    }
+    #answer {
+      height: 102px;
+      border: 3px dashed #875737;
+      border-radius: 6px 12px;
+      background: #fffff994;
+    }
+    #kept {
+      color: #165050;
+      font-size: 0.9rem;
+    }
+    #answer.locked {
+      touch-action: auto;
+    }
+    #copy {
+      width: 100%;
+      height: auto;
+    }
+    dialog {
+      padding: 0;
+      width: min(90vw, 510px);
+      max-width: 90vw;
+      box-shadow: 5px 6px #703e21;
+    }
+    .leaf {
+      position: relative;
+      isolation: isolate;
+      padding: 25px 6% 24px 12%;
+      min-height: 330px;
+      background:
+        linear-gradient(
+          to right,
+          transparent 8%,
+          #e8948880 8% 8.5%,
+          transparent 8.5%
+        ),
+        repeating-linear-gradient(#fff9e9 0 31px, #b4cfd4 31px 32px);
+      line-height: 32px;
+    }
+    .leaf:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: var(--grain);
+      opacity: 0.16;
+    }
+    #ledger {
+      color: #145f58;
+      margin: 6px 0 14px;
+      font-size: 2em;
+    }
+    #ledger svg {
+      width: 80%;
+      height: 15px;
+    }
+    #back {
+      z-index: 3;
+      display: block;
+      margin: 18px auto 0;
+      background: #ffdc76;
+      border: 3px solid #734321;
+      border-radius: 6px 12px;
+      text-decoration: none;
+    }
+    .leaf .tools {
+      margin-top: 24px;
+    }
+    header {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 650px) {
+      header {
+        justify-content: center;
+      }
+      .tools {
+        order: 3;
+        width: 100%;
+      }
+    }
+  </style>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <filter id="wax" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency=".34"
+          numOctaves="3"
+          seed="41"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="5"
+          xChannelSelector="R"
+          yChannelSelector="B"
+        />
+      </filter>
+      <pattern id="lines" width="940" height="36" patternUnits="userSpaceOnUse">
+        <path
+          d="M0 26 Q420 23 940 26"
+          stroke="#71abbe"
+          stroke-width="1.7"
+          opacity=".56"
+        />
+      </pattern>
+    </defs>
+  </svg>
+  <svg
+    id="wood"
+    aria-hidden="true"
+    viewBox="0 0 1200 800"
+    preserveAspectRatio="none"
+  ></svg>
+  <main>
+    <svg
+      class="sheet"
+      aria-hidden="true"
+      viewBox="0 0 940 730"
+      preserveAspectRatio="none"
+    >
+      <path fill="#ffe3a5" d="M31 2 L910 16 925 728 4 705Z" />
+      <path
+        fill="var(--paper)"
+        d="M13 15 Q460 7 925 4 L933 652 878 718 10 723Z"
+        stroke-width="6"
+      />
+      <path
+        fill="url(#lines)"
+        d="M17 25 L920 18 926 650 873 712 17 717Z"
+        stroke="none"
+      />
+      <path d="M67 15 Q65 361 68 719" stroke="#db7667" stroke-width="2.5" />
+      <path
+        fill="#edb968"
+        d="M48 74a10 10 0 1 0 0 1M47 350a10 10 0 1 0 0 1M46 648a10 10 0 1 0 0 1"
+      />
+      <path d="M876 718 Q887 681 873 657 Q904 661 933 652Z" fill="#ffda86" />
+    </svg>
+    <svg class="art clip" data-sketch aria-hidden="true" viewBox="0 0 68 100">
+      <path
+        d="M21 33L17 19 Q20 2 36 6 Q51 7 51 20L49 72 Q47 93 33 93 Q18 92 22 72L24 35 Q25 21 34 23 Q41 23 40 35L38 73"
+        stroke="#924438"
+        stroke-width="7"
+      />
+      <path
+        d="M21 32L18 18Q23 3 36 7Q50 7 50 21L48 71Q46 91 33 92Q19 90 23 73L25 35Q25 23 34 24Q41 25 39 36L37 72"
+        stroke="#f18f77"
+        stroke-width="3"
+      />
+    </svg>
+    <canvas class="ink overlay" aria-hidden="true"></canvas>
+    <header>
+      <span data-sketch>CHAPTER 01</span>
+      <div class="tools">
+        <button aria-pressed="false">✎ Draw on page</button
+        ><button hidden>Undo</button>
+      </div>
+      <button id="replay">↻ Replay drawing</button>
+    </header>
+    <svg class="star art" aria-hidden="true" data-sketch viewBox="0 0 96 96">
+      <path
+        fill="#ffd451"
+        d="M46 11L56 36 84 38 62 56 68 83 45 69 21 81 28 54 8 35 36 35Z"
+      />
+      <path d="M36 48v5m18-5v4m-13 7q4 5 8 0M6 62l-5 2M72 21l7-9m4 50 7 3" />
+    </svg>
+    <h1 data-sketch>The Journey of <span>$10</span></h1>
+    <svg
+      class="rule art"
+      aria-hidden="true"
+      viewBox="0 0 500 16"
+      preserveAspectRatio="none"
+    >
+      <path
+        data-sketch
+        data-trace
+        stroke="#db654f"
+        stroke-width="6"
+        d="M4 10Q202 0 497 7Q330 10 90 13"
+      />
+    </svg>
+    <p class="story" data-sketch>
+      Your friend paid for lunch. You owe them $10.
+    </p>
+    <div class="scene">
+      <div class="card" data-sketch>
+        <svg
+          class="bg art"
+          viewBox="0 0 270 240"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            fill="#78b6d6"
+            stroke-width="6"
+            d="M6 7Q132 1 262 6L266 234 5 236Z"
+          />
+          <path
+            fill="#d1ecfa"
+            d="M34 18Q130 22 235 17Q234 34 252 37L251 205Q232 207 233 222L37 221Q33 202 18 204L20 37Q36 35 34 18Z"
+          />
+        </svg>
+        <svg class="face art" aria-hidden="true" viewBox="0 0 128 106">
+          <path
+            fill="#efa34e"
+            d="M17 51L16 8Q28 8 46 27Q63 22 78 27Q97 6 108 6L109 48C135 106 5 121 13 61Z"
+          />
+          <path
+            d="M24 32L23 20 36 31M89 31L101 18 101 34"
+            fill="#fb9381"
+            stroke-width="2"
+          />
+          <path
+            d="M56 29l2 11m9-12-1 9m-26 16v6m47-6v6m-28 4h9l-4 4q-9 13-14 4m14-4q5 12 12 3M26 67L4 63m22 12L6 80m93-12 23-4m-23 11 22 4"
+          />
+          <path d="M33 67h7m46 0h7" stroke="#eb8263" stroke-width="6" />
+        </svg>
+        You <strong id="you">$25.00</strong>
+      </div>
+      <svg class="art cash" viewBox="0 0 200 156" aria-hidden="true">
+        <path
+          data-sketch
+          data-trace
+          d="M13 115Q93 154 183 103L166 102M183 103L175 122"
+          stroke-width="5"
+        />
+        <g class="bill" data-sketch transform="rotate(-7 100 70)">
+          <path d="M36 27 L169 29 166 103 32 101Z" fill="#83c87b" />
+          <path
+            d="M54 38L148 39Q148 51 158 51L156 82Q145 81 144 92L53 90Q54 80 43 79L44 47Q54 48 54 38Z"
+            fill="#bce48e"
+            stroke-width="3"
+          />
+          <path
+            d="M121 66C120 105 79 101 78 66C77 28 121 29 121 66Z"
+            fill="#f7f3b1"
+            stroke-width="3"
+          />
+          <path
+            d="M87 60l6-6v23m8-12c0-16 12-16 12 0s-12 16-12 0M58 65h4m74 0h4M21 48L4 42M18 68H6M179 41l15-9M179 60l15 1"
+          />
+        </g>
+      </svg>
+      <div class="card" data-sketch>
+        <svg
+          class="bg art"
+          viewBox="0 0 270 240"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            fill="#e77b78"
+            stroke-width="6"
+            d="M4 5L264 7Q268 125 263 234L6 235Z"
+          />
+          <path
+            fill="#ffd5c8"
+            d="M35 19L235 19Q235 38 251 38L250 206Q232 206 232 222L34 220Q33 204 18 204L19 35Q34 34 35 19Z"
+          />
+        </svg>
+        <svg class="face art" aria-hidden="true" viewBox="0 0 128 106">
+          <path
+            d="M25 49Q20 13 61 13T104 50Q118 97 63 97Q11 96 25 49Z"
+            fill="#fff1cf"
+          />
+          <path
+            d="M39 19Q22 4 8 39T22 69Q43 46 39 19ZM88 18Q111 5 121 42T101 66Q86 42 88 18Z"
+            fill="#b67141"
+          />
+          <path d="M42 47v5m43-5v5M56 58q8-4 16 0Q64 73 56 58" fill="#462519" />
+          <path d="M55 70Q54 92 65 90Q75 90 74 70" fill="#f1877a" />
+          <path d="M64 63q-7 14-16 5m16-5q7 14 16 5" />
+          <path d="M36 63h7m43 0h7" stroke="#ee9676" stroke-width="6" />
+        </svg>
+        Your friend <strong id="friend">$0.00</strong>
+      </div>
+    </div>
+    <form>
+      <div data-sketch>
+        <label for="guess"
+          >What will each balance be after you pay? What about the total?</label
+        >
+        <p id="kept" hidden>Prediction kept · Read only</p>
+        <div id="mode">
+          <button type="button" aria-pressed="true">✎ Write</button
+          ><button type="button" aria-pressed="false">Type</button
+          ><button type="button">Undo stroke</button>
+        </div>
+        <canvas
+          class="ink"
+          id="answer"
+          width="1600"
+          height="210"
+          aria-label="Handwrite your prediction here or choose Type"
+        ></canvas>
+        <textarea
+          hidden
+          disabled
+          id="guess"
+          rows="2"
+          maxlength="500"
+          required
+          placeholder="I think…"
+        ></textarea>
+      </div>
+      <button class="primary" data-sketch>
+        <svg
+          class="bg art"
+          aria-hidden="true"
+          viewBox="0 0 260 64"
+          preserveAspectRatio="none"
+        >
+          <path fill="#f7b940" d="M6 5Q125 1 254 6L256 58 5 60Z" />
+          <path
+            d="M14 12Q81 9 245 12L246 51 14 52Z"
+            stroke="#ffe08a"
+            stroke-width="5"
+          />
+        </svg>
+        <span>Keep my prediction →</span>
+      </button>
+    </form>
+    <p role="status"></p>
+    <footer>
+      <span
+        ><span id="privacy">Practice money · Resets on reload</span> <br /><span
+          id="save"
+          role="status"
+        ></span
+      ></span>
+      <button class="book" data-sketch>
+        <svg class="bg art" aria-hidden="true" viewBox="0 0 110 130">
+          <path d="M19 11L101 6 107 120 17 127Z" fill="#fff2c7" />
+          <path d="M12 6L95 3 100 114 13 119Z" fill="#409d9e" />
+          <path
+            d="M25 6L27 116M19 18Q-8 13 9 24M19 36Q-8 31 9 42M19 54Q-8 49 9 60M19 72Q-8 67 9 78M19 90Q-8 85 9 96M19 108Q-8 103 9 114"
+          />
+          <path
+            d="M31 33L91 31 92 64 31 66Z"
+            fill="#fff5d4"
+            stroke-width="3"
+          /></svg
+        >Ledger
+      </button>
+    </footer>
+  </main>
+  <dialog aria-labelledby="ledger">
+    <div class="leaf">
+      <canvas class="ink overlay" aria-hidden="true"></canvas>
+      <h2 id="ledger" data-sketch>
+        My ledger<svg
+          class="art"
+          viewBox="0 0 320 15"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            data-sketch
+            data-trace
+            stroke="#e37354"
+            d="M4 8 Q150 2 310 9 L45 11"
+          />
+        </svg>
+      </h2>
+      <p data-sketch id="record">No payments yet.</p>
+      <p data-sketch id="note"></p>
+      <canvas
+        hidden
+        id="copy"
+        width="1600"
+        height="210"
+        aria-label="Your handwritten prediction"
+      ></canvas>
+      <div class="tools">
+        <button aria-pressed="false">✎ Draw in ledger</button
+        ><button hidden>Undo</button>
+      </div>
+      <small id="ledger-save" role="status"></small
+      ><button id="back" autofocus>Back to the worksheet</button>
+    </div>
+  </dialog>
+  <svg id="pencil" hidden viewBox="0 0 147 147" aria-hidden="true">
+    <path d="M1 146L14 108 103 18 130 45 39 133Z" fill="#ffda9b" />
+    <path d="M1 146L6 131 17 141Z" fill="#44291f" />
+    <path
+      d="M14 108L103 18 130 45 39 133 39 119 26 120 25 109Z"
+      fill="#f6b533"
+    />
+    <path d="M26 108L108 25" stroke="#ffe494" stroke-width="6" />
+    <path d="M41 122L119 44" stroke="#cc6629" stroke-width="5" />
+    <path d="M100 21L115 6Q124-3 135 10T142 31L127 47Z" fill="#f38e83" />
+    <path d="M95 27L106 15 133 41 121 53Z" fill="#84b6be" />
+  </svg>
+  <div id="grain" aria-hidden="true"></div>
+  <script>
+    const get = (selector) => document.querySelector(selector);
+    const wood = get("#wood");
+    for (let y = 0; y < 860; y += 145) {
+      for (let n = 0; n < 15; n++) {
+        const line = document.createElementNS(wood.namespaceURI, "path");
+        const h = y + n * 9;
+        line.setAttribute(
+          "d",
+          "M0 " + h + " q300 " + 20 * Math.sin(n + y) + " 590 0 T1200 " + h,
+        );
+        line.style.strokeWidth = n === 0 ? 5 : 1;
+        wood.append(line);
+      }
+    }
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 320;
+    const ctx = tile.getContext("2d");
+    for (let i = 0; i < 45000; i++) {
+      const x = Math.random() * 320,
+        y = Math.random() * 320;
+      ctx.strokeStyle = Math.random() > 0.4 ? "#fffff968" : "#491d123c";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.random() * 6, y - Math.random() * 5);
+      ctx.stroke();
+    }
+    document.documentElement.style.setProperty(
+      "--grain",
+      "url(" + tile.toDataURL() + ")",
+    );
+    get("#grain").style.backgroundImage = "url(" + tile.toDataURL() + ")";
+    const pencil = get("#pencil");
+    const cursorArt =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 147 147" fill="none" stroke="#61351e" stroke-width="5" stroke-linejoin="round">' +
+      pencil.innerHTML +
+      "</svg>";
+    document.documentElement.style.setProperty(
+      "--pencil-cursor",
+      'url("data:image/svg+xml,' +
+        encodeURIComponent(cursorArt) +
+        '") 0 31, auto',
+    );
+    const drawingSpeed = 1.15 * 1.3;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    const parts = [...document.querySelectorAll("[data-sketch]")];
+    function clearPart(part) {
+      part.style.clipPath = "";
+      part.style.strokeDasharray = "";
+      part.style.strokeDashoffset = "";
+    }
+    function finish() {
+      cancelAnimationFrame(frame);
+      pencil.setAttribute("hidden", "");
+      for (const part of parts) clearPart(part);
+    }
+    function draw(scope) {
+      finish();
+      if (motion.matches) return;
+      scope.append(pencil);
+      const steps = parts
+        .filter(
+          (part) => scope.contains(part) && part.getClientRects().length > 0,
+        )
+        .filter((part) => part.offsetWidth !== 0 || part instanceof SVGElement);
+      const durations = steps.map(
+        (part) =>
+          (part.matches(".card,.bill")
+            ? 620
+            : Math.min(410, 120 + part.getBoundingClientRect().width * 0.5)) /
+          drawingSpeed,
+      );
+      for (const part of steps)
+        part.style.clipPath = "inset(-20% 110% -20% -10%)";
+      let start = performance.now();
+      function tick(now) {
+        while (steps.length && now - start >= durations[0]) {
+          start += durations.shift();
+          clearPart(steps.shift());
+        }
+        if (!steps.length) return finish();
+        const part = steps[0];
+        const progress = Math.max(0, (now - start) / durations[0]);
+        pencil.removeAttribute("hidden");
+        if (part.hasAttribute("data-trace")) {
+          const length = part.getTotalLength();
+          part.style.clipPath = "";
+          part.style.strokeDasharray = length;
+          part.style.strokeDashoffset = length * (1 - progress);
+          const tip = part
+            .getPointAtLength(length * progress)
+            .matrixTransform(part.getScreenCTM());
+          pencil.style.transform =
+            "translate(" + tip.x + "px," + (tip.y - 146) + "px)";
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        const { left, top, width, height } = part.getBoundingClientRect();
+        const strokes = part.matches(".card,.bill") ? 10 : 6;
+        const pass = progress * strokes;
+        const segment = Math.floor(pass);
+        const local = pass - segment;
+        const tipY = segment % 2 === 0 ? local : 1 - local;
+        const y = top + height * tipY;
+        const edge = Array.from({ length: 25 }, (_, i) => {
+          const t = i / 24;
+          const d = segment % 2 === 0 ? t : 1 - t;
+          const reach =
+            segment + Math.min(local, d) - Math.max(0, d - local) * 2;
+          const x = (100 * reach) / strokes + 1.2 * Math.sin(i * 5);
+          return x + "% " + 100 * t + "%";
+        });
+        part.style.clipPath =
+          "polygon(-15% -20%," +
+          edge[0].split(" ")[0] +
+          " -20%," +
+          edge.join(",") +
+          "," +
+          edge.at(-1).split(" ")[0] +
+          " 120%,-15% 120%)";
+        pencil.style.transform =
+          "translate(" + (left + progress * width) + "px," + (y - 146) + "px)";
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    motion.onchange = finish;
+    document.addEventListener("pointerdown", finish);
+    document.addEventListener("keydown", finish);
+    get("#replay").onclick = () => draw(document.body);
+    draw(document.body);
+
+    const dialog = get("dialog");
+    get(".book").onclick = () => {
+      dialog.showModal();
+      draw(dialog);
+    };
+    dialog.onclose = () => {
+      finish();
+      dialog.querySelector('[aria-pressed="true"]')?.click();
+    };
+    get("#back").onclick = () => dialog.close();
+    const guess = get("#guess");
+    const statusLine = get("[role=status]");
+    const action = get(".primary span");
+
+    const chapter = window.chapter;
+    const primary = get(".primary");
+    const form = get("form");
+    let session,
+      prediction = null,
+      paid = false,
+      blocked = false,
+      busy = false;
+    let pending = Promise.resolve();
+    function announce(message) {
+      get("#save").textContent = get("#ledger-save").textContent = message;
+    }
+    function lockEditing(value) {
+      form.inert = value;
+      for (const tools of document.querySelectorAll(".tools"))
+        tools.inert = value;
+    }
+    function failure(message) {
+      blocked = true;
+      for (const overlay of document.querySelectorAll(".overlay.active"))
+        overlay.classList.remove("active");
+      for (const toggle of document.querySelectorAll(
+        ".tools button[aria-pressed=true]",
+      ))
+        toggle.setAttribute("aria-pressed", "false");
+      lockEditing(true);
+      guess.readOnly = true;
+      guess.inert = false;
+      form.inert = false;
+      get("#mode").inert = true;
+      primary.disabled = true;
+      announce(message);
+    }
+    function persist() {
+      if (!chapter) return Promise.resolve(true);
+      if (blocked) return Promise.resolve(false);
+      const state = {
+        prediction: prediction && { ...prediction },
+        paid,
+        page: pageInk.snapshot(),
+        ledger: ledgerInk.snapshot(),
+      };
+      announce("Saving…");
+      const next = pending.then(async () => {
+        if (blocked) return false;
+        try {
+          await session.save(state);
+          if (next === pending) announce("Saved locally");
+          return true;
+        } catch {
+          failure(
+            "Not saved. Keep a copy of your work, then reload to check the latest version.",
+          );
+          return false;
+        }
+      });
+      pending = next;
+      return next;
+    }
+    function pad(canvas, undo) {
+      const pen = canvas.getContext("2d");
+      const strokes = [];
+      let pointer = null,
+        rect;
+      function mark(a, b) {
+        pen.beginPath();
+        pen.moveTo(...a);
+        pen.lineTo(...b);
+        pen.lineCap = "round";
+        pen.strokeStyle = "#194b72";
+        pen.lineWidth = canvas === answer ? 5 : 7;
+        pen.stroke();
+      }
+      function point(event) {
+        return Object.freeze([
+          Math.max(
+            0,
+            Math.min(
+              canvas.width,
+              ((event.clientX - rect.left) * canvas.width) / rect.width,
+            ),
+          ),
+          Math.max(
+            0,
+            Math.min(
+              canvas.height,
+              ((event.clientY - rect.top) * canvas.height) / rect.height,
+            ),
+          ),
+        ]);
+      }
+      canvas.onpointerdown = (e) => {
+        if (
+          blocked ||
+          busy ||
+          pointer !== null ||
+          e.button !== 0 ||
+          canvas.classList.contains("locked")
+        )
+          return;
+        rect = canvas.getBoundingClientRect();
+        pointer = e.pointerId;
+        canvas.setPointerCapture(pointer);
+        const start = point(e);
+        strokes.push([start]);
+        mark(start, start);
+      };
+      canvas.onpointermove = (e) => {
+        if (pointer !== e.pointerId) return;
+        const stroke = strokes.at(-1);
+        const next = point(e);
+        mark(stroke.at(-1), next);
+        stroke.push(next);
+      };
+      canvas.onlostpointercapture = (e) => {
+        if (pointer !== e.pointerId) return;
+        pointer = null;
+        Object.freeze(strokes.at(-1));
+        if (canvas !== answer) void persist();
+      };
+      function repaint() {
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        for (const stroke of strokes)
+          stroke.forEach((p, i) => mark(stroke[Math.max(0, i - 1)], p));
+      }
+      undo.onclick = () => {
+        if (busy || blocked || pointer !== null || !strokes.length) return;
+        strokes.pop();
+        repaint();
+        if (canvas !== answer) void persist();
+      };
+      return {
+        hasInk: () => strokes.length > 0,
+        snapshot() {
+          // Completed strokes and their points are immutable. Only the captured stroke can grow.
+          const copy = strokes.slice();
+          if (pointer !== null)
+            copy[copy.length - 1] = Object.freeze(copy.at(-1).slice());
+          return copy;
+        },
+        active: () => pointer !== null,
+        restore(saved) {
+          for (const stroke of saved)
+            strokes.push(
+              Object.freeze(stroke.map((point) => Object.freeze(point))),
+            );
+          repaint();
+        },
+      };
+    }
+    function overlayPad(surface) {
+      const canvas = surface.querySelector(".overlay");
+      canvas.width = 1600;
+      canvas.height = 1400;
+      const [toggle, undo] = surface.querySelectorAll(".tools button");
+      const label = toggle.textContent;
+      const ink = pad(canvas, undo);
+      toggle.onclick = () => {
+        const active = canvas.classList.toggle("active");
+        toggle.textContent = active ? "Done drawing" : label;
+        toggle.setAttribute("aria-pressed", String(active));
+        undo.hidden = !active;
+      };
+      return ink;
+    }
+    const [write, type, undo] = document.querySelectorAll("#mode button");
+    const answer = get("#answer");
+    const answerInk = pad(answer, undo),
+      pageInk = overlayPad(get("main")),
+      ledgerInk = overlayPad(get(".leaf"));
+    function choose(typing, focus = true) {
+      answer.hidden = undo.hidden = typing;
+      guess.hidden = guess.disabled = !typing;
+      type.setAttribute("aria-pressed", String(typing));
+      write.setAttribute("aria-pressed", String(!typing));
+      statusLine.textContent = "";
+      if (typing && focus) guess.focus();
+    }
+    write.onclick = () => choose(false);
+    type.onclick = () => choose(true);
+    guess.oninput = () => guess.setCustomValidity("");
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (
+        blocked ||
+        busy ||
+        paid ||
+        answerInk.active() ||
+        pageInk.active() ||
+        ledgerInk.active()
+      )
+        return;
+      if (!answer.hidden && !answerInk.hasInk()) {
+        statusLine.textContent = "Write your prediction or choose Type.";
+        return;
+      }
+      if (answer.hidden && !guess.value.trim()) {
+        guess.setCustomValidity("Write a prediction first.");
+        guess.reportValidity();
+        return;
+      }
+
+      busy = true;
+      primary.disabled = true;
+      lockEditing(true);
+      if (!prediction) {
+        prediction = answer.hidden
+          ? { kind: "text", text: guess.value }
+          : { kind: "ink", strokes: Object.freeze(answerInk.snapshot()) };
+      } else paid = true;
+      if (!(await persist())) return;
+      busy = false;
+      lockEditing(false);
+      primary.disabled = false;
+      render();
+      get(paid ? ".book" : ".primary").focus();
+    };
+    function render() {
+      const replay = (done) =>
+        chapter
+          ? chapter.replay(done)
+          : done
+            ? { A: 1500, B: 1000 }
+            : { A: 2500, B: 0 };
+      const money = (cents) => "$" + (cents / 100).toFixed(2);
+      const current = replay(paid);
+      const a = money(current.A),
+        b = money(current.B);
+      get("#you").textContent = a;
+      get("#friend").textContent = b;
+      if (!prediction) return;
+
+      guess.readOnly = true;
+      get("#mode").hidden = true;
+      get("#kept").hidden = false;
+      answer.setAttribute(
+        "aria-label",
+        "Your kept handwritten prediction, read only",
+      );
+      answer.classList.add("locked");
+      get("#note").textContent = answer.hidden
+        ? "My prediction · " + guess.value
+        : "My prediction";
+      if (!answer.hidden) {
+        const copy = get("#copy");
+        copy.hidden = false;
+        copy.getContext("2d").drawImage(answer, 0, 0);
+      }
+      action.textContent = "Pay my friend $10 →";
+      statusLine.textContent = "Prediction kept. Ready to pay?";
+
+      if (!paid) return;
+      const initial = replay(false);
+      get("#record").textContent =
+        "Lunch · $10.00 paid to your friend. You had " +
+        money(initial.A) +
+        " and now have " +
+        a +
+        ". Your friend had " +
+        money(initial.B) +
+        " and now has " +
+        b +
+        ".";
+      statusLine.textContent =
+        "Paid $10.00. You have " +
+        a +
+        " and your friend has " +
+        b +
+        ". Check the ledger.";
+      primary.hidden = true;
+    }
+    async function resume() {
+      get("#privacy").textContent =
+        "Kept predictions and drawings save in this browser profile. Anyone using it can see them. Clearing site data removes them.";
+      lockEditing(true);
+      get(".book").disabled = true;
+      announce("Opening…");
+      try {
+        session = await chapter.open();
+        const saved = session.initial;
+        if (saved) {
+          prediction = saved.prediction;
+          paid = saved.paid;
+          pageInk.restore(saved.page);
+          ledgerInk.restore(saved.ledger);
+          if (prediction) {
+            choose(prediction.kind === "text", false);
+            if (prediction.kind === "ink")
+              answerInk.restore(prediction.strokes);
+            else guess.value = prediction.text;
+          }
+        }
+        render();
+        announce(saved ? "Resumed locally" : "Ready");
+        lockEditing(false);
+        get(".book").disabled = false;
+      } catch {
+        failure("Not saved. Could not open local work. Reload to try again.");
+      }
+    }
+    if (chapter) void resume();
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.repeat &&
+        event.key === "Enter" &&
+        event.target instanceof HTMLButtonElement
+      )
+        event.preventDefault();
+    });
+  </script>
+</html>

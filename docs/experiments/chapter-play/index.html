@@ -60,13 +60,20 @@
     <h1>Repay a friend for lunch</h1>
     <p id="task"></p>
     <p id="opening"></p>
-    <form>
+    <p id="save" role="status">Opening local practice…</p>
+    <form autocomplete="off">
       <label for="prediction"
         >What do you expect each balance and their total to be after
         payment?</label
       >
-      <textarea id="prediction" required maxlength="500" rows="2"></textarea>
-      <button>Keep my prediction</button>
+      <textarea
+        disabled
+        id="prediction"
+        required
+        maxlength="500"
+        rows="2"
+      ></textarea>
+      <button disabled>Keep my prediction</button>
     </form>
     <section hidden>
       <h2>Try a transfer</h2>
@@ -84,8 +91,9 @@
     </section>
     <p>
       <small
-        >Fictional accounts. Your work stays on this page until you
-        reload.</small
+        >Fictional accounts. Submitted work saves in this browser profile.
+        Anyone using this profile can reopen it here. Clearing site data removes
+        it.</small
       >
     </p>
   </main>

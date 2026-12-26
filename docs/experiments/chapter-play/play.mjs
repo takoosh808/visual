@@ -1,4 +1,5 @@
-﻿import { replay } from "../../../modules/transfer/src/public.ts";
+﻿import { openChapter } from "./storage.mjs";
+import { replay } from "../../../modules/transfer/src/public.ts";
 
 const { opening, cents } = PRACTICE;
 const dollars = (value) => "$" + (value / 100).toFixed(2);
@@ -8,7 +9,21 @@ const prediction = get("textarea");
 const choices = get("#choices");
 const review = get("#review");
 const status = get("output");
-const attempts = [];
+let chapter;
+const notice = get("#save");
+async function save(directions) {
+  notice.textContent = "Saving…";
+  try {
+    await chapter.save(prediction.value, directions);
+    notice.textContent = "Saved locally";
+    return true;
+  } catch {
+    notice.textContent =
+      "Not saved. Copy any unsaved text, then reload to check the latest work.";
+    return false;
+  }
+}
+const directions = [];
 let current = opening;
 let selected;
 
@@ -16,18 +31,25 @@ get("#task").textContent =
   `You owe a friend ${dollars(cents)}. Choose which account is yours.`;
 get("#opening").textContent = "Starting balances · " + balances(opening);
 prediction.oninput = () => prediction.setCustomValidity("");
-get("form").onsubmit = (event) => {
+get("form").onsubmit = async (event) => {
   event.preventDefault();
   if (!prediction.value.trim()) {
     prediction.setCustomValidity("Write a prediction first.");
     prediction.reportValidity();
     return;
   }
+  if (get("form button").disabled) return;
+  prediction.readOnly = true;
+  get("form button").disabled = true;
+  if (!(await save([]))) return;
+  begin();
+  choices.firstElementChild.focus();
+};
+function begin() {
   prediction.readOnly = true;
   get("form button").hidden = true;
   get("section").hidden = false;
-  choices.firstElementChild.focus();
-};
+}
 
 for (const [from, to] of [
   ["A", "B"],
@@ -42,6 +64,7 @@ for (const [from, to] of [
     get("#question").textContent = button.textContent + "?";
     get("#send").focus();
   };
+  button.dataset.from = from;
   choices.append(button, " ");
 }
 
@@ -63,20 +86,48 @@ document.onkeydown = (event) => {
   if (selected && event.key === "Escape") finish("Cancelled");
 };
 
-get("#send").onclick = () => {
-  const id = attempts.length + 1;
-  attempts.push({ id, from: selected.from, cents });
-  const result = replay({ opening, attempts });
+get("#send").onclick = async () => {
+  review.hidden = true;
+  const choice = selected;
+  selected = undefined;
+  if (!(await save([...directions, choice.from]))) return;
+  selected = choice;
+  finish(append(choice.from));
+};
+function append(from) {
+  const button = choices.querySelector('[data-from="' + from + '"]');
+  const id = directions.length + 1;
+  const result = replay({ opening: current, attempts: [{ id, from, cents }] });
+  directions.push(from);
   const outcome = result.declined.includes(id) ? "Refused" : "Completed";
   const row = document.createElement("li");
   const details = document.createElement("details");
   const summary = document.createElement("summary");
-  summary.textContent = `Attempt ${id} · ${selected.button.textContent} · ${outcome}`;
+  summary.textContent = `Attempt ${id} · ${button.textContent} · ${outcome}`;
   const change = document.createElement("p");
   change.textContent = `Before · ${balances(current)}. After · ${balances(result.balances)}.`;
   details.append(summary, change);
   row.append(details);
   get("ol").append(row);
   current = result.balances;
-  finish(summary.textContent);
-};
+  return summary.textContent;
+}
+
+async function resume() {
+  try {
+    chapter = await openChapter(PRACTICE);
+    const saved = chapter.initial;
+    if (saved) {
+      prediction.value = saved.prediction;
+      for (const from of saved.directions) append(from);
+      begin();
+      status.textContent = "Current balances · " + balances(current);
+    } else get("form button").disabled = false;
+    prediction.disabled = false;
+    notice.textContent = saved ? "Resumed locally" : "Ready";
+  } catch {
+    notice.textContent =
+      "Cannot open local practice. Saved data left unchanged.";
+  }
+}
+resume();
