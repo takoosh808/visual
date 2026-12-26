@@ -55,9 +55,16 @@ function workspace(root: History, forks: Fork[]) {
     return result;
   }
   function controls(id: number) {
+    function prefix(step: unknown) {
+      const attempts = history(id).attempts;
+      const count = z.int().min(0).max(attempts.length).parse(step);
+      return attempts.slice(0, count);
+    }
     return {
       id,
       inspect: () => replay(history(id)),
+      inspectStep: (step: unknown) =>
+        replay({ opening: root.opening, attempts: prefix(step) }),
       records() {
         const input = history(id);
         const declined = new Set(replay(input).declined);
@@ -72,9 +79,7 @@ function workspace(root: History, forks: Fork[]) {
       append: (value: unknown) =>
         commit(id, [...history(id).attempts, attempt.parse(value)]),
       experiment(step: unknown) {
-        const attempts = history(id).attempts;
-        const count = z.int().min(0).max(attempts.length).parse(step);
-        const original = attempts.slice(0, count);
+        const original = prefix(step);
         forks.push({ parentId: id, original, current: original });
         return branch(forks.length);
       },
