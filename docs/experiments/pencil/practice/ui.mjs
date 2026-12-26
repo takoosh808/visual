@@ -1,9 +1,14 @@
-import { replay, startSession } from "../../../../modules/transfer/src/public.ts";
+import {
+  replay,
+  startSession,
+} from "../../../../modules/transfer/src/public.ts";
 import { challenge } from "./challenge.mjs";
 import { openPractice } from "./storage.mjs";
 
+import { money, parseCents } from "../money.mjs";
+import { setupRepair } from "../repair/ui.mjs";
+
 const { opening, accounts, target } = challenge;
-const money = (cents) => "$" + (cents / 100).toFixed(2);
 const other = (key) => (key === "A" ? "B" : "A");
 const direction = (key) => accounts[key] + " → " + accounts[other(key)];
 
@@ -24,6 +29,7 @@ function feedback({ completed, balances }) {
 }
 
 function setup() {
+  setupRepair();
   const byId = (id) => document.getElementById(id);
   const field = (id) => byId("practice-" + id);
   const dialog = byId("practice");
@@ -107,7 +113,7 @@ function setup() {
         field("again").hidden = review.hidden = !attempts.length;
       }
     }
-    ledger.hidden = !ledger.childElementCount;
+    byId("repair-start").hidden = ledger.hidden = !ledger.childElementCount;
     ledger.scrollTop = ledger.scrollHeight;
   }
 
@@ -155,10 +161,8 @@ function setup() {
   };
   field("transfer").onsubmit = (event) => {
     event.preventDefault();
-    const text = amount.value.trim();
-    const [dollars, fraction = ""] = text.split(".");
-    const cents = Number(dollars) * 100 + Number(fraction.padEnd(2, "0"));
-    if (!/^(?:\d+|\d*\.\d{1,2})$/.test(text) || cents <= 0) {
+    const cents = parseCents(amount.value);
+    if (cents === null || cents <= 0) {
       amount.setCustomValidity(
         "Enter a positive dollar amount with up to two decimal places.",
       );

@@ -51,6 +51,8 @@ if (check) {
     const { verifyUI } = await import("./practice/ui-check.mjs");
     await verifyPractice(chromium, url);
     await verifyUI(chromium, url);
+    const { verifyRepair } = await import("./repair/check.mjs");
+    await verifyRepair(chromium, url);
   } finally {
     server.close();
   }

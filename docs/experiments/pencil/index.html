@@ -433,6 +433,7 @@
       }
     }
 
+    #repair,
     #practice-inspect,
     #practice {
       width: min(94vw, 810px);
@@ -474,6 +475,7 @@
       background: #ffdec4;
       transform: rotate(1.5deg);
     }
+    #repair-check,
     #inspect-close,
     #practice-start,
     #practice button:not(#practice-back) {
@@ -487,9 +489,53 @@
     #practice-start {
       margin: 0 0 14px;
     }
+    #repair-start {
+      margin-bottom: 12px;
+    }
+    #repair h2 {
+      margin: 0;
+      color: #155f58;
+    }
+    #repair h2:focus {
+      outline: none;
+    }
+    #repair p {
+      margin: .5em 0;
+    }
+    #repair header {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #repair-ledger {
+      background: repeating-linear-gradient(#fffdf4 0 29px, #b4cfd4 29px 30px);
+      line-height: 30px;
+      border-left: 3px solid #e89488;
+      padding: 0 8px 0 2em;
+    }
+    #repair .pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: 8px;
+      margin: 8px 0;
+    }
+    #repair .pair > span {
+      background: #d6efe4;
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 6px 11px 5px 9px;
+    }
+    #repair .pair > span + span {
+      background: #ffdec4;
+    }
+    #repair textarea {
+      min-height: 3em;
+    }
+    #repair label,
     #practice label {
       font-size: 1em;
     }
+    #repair input,
     #practice input,
     #practice select {
       font: inherit;
@@ -945,6 +991,7 @@
       <button id="practice-again" hidden>
         Start another round · keep records
       </button>
+      <button id="repair-start" aria-haspopup="dialog" hidden>Repair a worksheet</button>
       <form id="practice-review" hidden>
         <label for="practice-reflection" id="reflection-label"></label>
         <textarea
@@ -966,6 +1013,38 @@
       >Practice money · Kept work is visible to anyone using this browser
       profile.</small
     >
+  </dialog>
+  <dialog id="repair" aria-labelledby="repair-title">
+    <header>
+      <h2 id="repair-title" tabindex="-1" autofocus></h2>
+      <button id="repair-close">Back to practice</button>
+    </header>
+    <p id="repair-task"></p>
+    <strong>Bank records &middot; opening balances</strong>
+    <div class="pair">
+      <span id="repair-opening-A"></span>
+      <span id="repair-opening-B"></span>
+    </div>
+    <ol id="repair-ledger" aria-label="Bank records"></ol>
+    <form id="repair-form" hidden>
+      <strong>Worksheet copy &middot; closing balances</strong>
+      <div class="pair">
+        <label>
+          <span id="repair-label-A"></span>
+          <input id="repair-A" type="text" inputmode="decimal" maxlength="12" required />
+        </label>
+        <label>
+          <span id="repair-label-B"></span>
+          <input id="repair-B" type="text" inputmode="decimal" maxlength="12" required />
+        </label>
+      </div>
+      <label id="repair-prompt" for="repair-reflection"></label>
+      <textarea id="repair-reflection" rows="2" maxlength="500" required></textarea>
+      <p id="repair-unsaved" role="status" hidden>Changes not saved yet.</p>
+      <button id="repair-check">Save &amp; check copy</button>
+    </form>
+    <p id="repair-status" tabindex="-1" role="status"></p>
+    <small>Saved work is visible to anyone using this browser profile.</small>
   </dialog>
   <dialog id="practice-inspect" aria-labelledby="inspect-title" aria-describedby="inspect-summary">
     <h2 id="inspect-title" tabindex="-1" autofocus></h2>
