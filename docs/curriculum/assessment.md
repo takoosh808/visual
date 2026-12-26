@@ -1,4 +1,4 @@
-﻿# The Journey of $10 — beginner observation rubric
+# The Journey of $10 — beginner observation rubric
 
 Use this during the first trial to find where beginners get stuck. Obtain consent before recording observations. Keep the criteria below with the observer so they do not cue the learner.
 
@@ -33,6 +33,18 @@ Wait for the learner's explanation before naming the ledger. If they need help f
 Observe whether the learner distinguishes the kept answer, their own marks and the payment record. Note any confusion between drawing on the page and writing in the answer area. If they switch modes, only the answer visible when they choose **Keep my prediction** should return. Check each optional mark only if the learner made it.
 
 If saving fails or expected work is missing, pause before further edits or payment. Check the address and profile. Record the interruption separately from the learner's reasoning. This single payment can show how a learner checks a record after reopening. Leave refusal, independent practice and delayed recall for separate trials.
+
+## Independent practice after lunch
+
+Use the served chapter in the same disposable profile. Ask "What would you like to try next?" Wait for the learner to find the next activity. If you name the control, record navigation help separately. Let the learner read the new bill and work in silence. Keep this sheet out of sight.
+
+Observe the first prediction, the action and the evidence the learner consults before asking for feedback. Record which parts happen before the first check. A correct result alone leaves the explanation unobserved. A revision after feedback belongs in a separate entry.
+
+If the learner tries again, note what prompted the change and whether they can distinguish the earlier attempt from the one they now rely on. Never induce a mistake during the independent attempt. If there was no retry, leave recovery unobserved.
+
+After the learner finishes, ask "A classmate missed what happened. What would you show them, and why?" Record this explanation separately from anything volunteered earlier. With consent, wait for saving to finish, close the browser and reopen the bookmark. Ask "Where did you leave off?" Distinguish finding saved work from explaining the payment.
+
+The poster bill overlaps with [Back at the club table](reopen-practice.md). Treat that exercise as follow-up practice for this learner. Use unfamiliar roles and amounts for delayed assessment.
 
 ## When to observe
 
