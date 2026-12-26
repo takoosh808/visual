@@ -791,7 +791,7 @@
         encodeURIComponent(cursorArt) +
         '") 0 31, auto',
     );
-    const drawingSpeed = 1.15;
+    const drawingSpeed = 1.15 * 1.3;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame;
     const parts = [...document.querySelectorAll("[data-sketch]")];
