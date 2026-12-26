@@ -13,6 +13,15 @@ function directed(row: z.infer<typeof attempt>) {
     : ({ ...row, from: "B", to: "A" } as const);
 }
 
+import { compareBalances } from "./reconciliation/compare.js";
+
+export function reconcile(input: unknown, observed: unknown) {
+  return compareBalances(
+    replay(input).balances,
+    scenario.shape.opening.parse(observed),
+  );
+}
+
 export function replay(input: unknown) {
   const { opening: balances, attempts } = scenario.parse(input);
   const completed: ReturnType<typeof directed>[] = [];
@@ -49,6 +58,16 @@ function workspace(root: History, forks: Fork[]) {
     return {
       id,
       inspect: () => replay(history(id)),
+      records() {
+        const input = history(id);
+        const declined = new Set(replay(input).declined);
+        return input.attempts.map((row) => ({
+          ...directed(row),
+          outcome: declined.has(row.id)
+            ? ("declined" as const)
+            : ("completed" as const),
+        }));
+      },
       share: (selection: unknown = {}) => encode(history(id), [], selection),
       append: (value: unknown) =>
         commit(id, [...history(id).attempts, attempt.parse(value)]),

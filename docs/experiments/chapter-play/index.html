@@ -1,0 +1,93 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Transfer practice</title>
+  <style>
+    body {
+      font: 17px/1.45 system-ui;
+      color: #193342;
+      max-width: 42rem;
+      margin: 1rem auto;
+      padding: 0 1rem;
+      background: #fffaf0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.55rem 0;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    button,
+    textarea {
+      font: inherit;
+      padding: 0.45rem;
+      border: 1px solid;
+      border-radius: 0.35rem;
+    }
+    button {
+      background: #005e59;
+      color: white;
+      margin: 0.2rem 0;
+      cursor: pointer;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    summary {
+      cursor: pointer;
+      padding: 0.4rem 0;
+      font-weight: 600;
+    }
+    :focus-visible {
+      outline: 3px solid #834200;
+      outline-offset: 3px;
+    }
+    section {
+      border-top: 2px solid #aebab9;
+      margin-top: 1rem;
+    }
+    output {
+      display: block;
+      font-weight: bold;
+    }
+  </style>
+  <main>
+    <h1>Repay a friend for lunch</h1>
+    <p id="task"></p>
+    <p id="opening"></p>
+    <form>
+      <label for="prediction"
+        >What do you expect each balance and their total to be after
+        payment?</label
+      >
+      <textarea id="prediction" required maxlength="500" rows="2"></textarea>
+      <button>Keep my prediction</button>
+    </form>
+    <section hidden>
+      <h2>Try a transfer</h2>
+      <p>Choose a direction, then confirm or cancel. You can try again.</p>
+      <div id="choices"></div>
+      <div id="review" hidden>
+        <p id="question"></p>
+        <button id="send" aria-describedby="question">Confirm</button>
+        <button id="cancel">Cancel</button>
+      </div>
+      <output aria-live="polite"></output>
+      <h2>Inspect the records</h2>
+      <p>Open an attempt. How does it compare with your prediction?</p>
+      <ol></ol>
+    </section>
+    <p>
+      <small
+        >Fictional accounts. Your work stays on this page until you
+        reload.</small
+      >
+    </p>
+  </main>
+  <script defer src="dist/play.js"></script>
+</html>
