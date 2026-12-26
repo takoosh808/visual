@@ -7,18 +7,21 @@ const dist = resolve(process.argv[2] ?? "docs/experiments/chapter-play/dist");
 const tools = createRequire(resolve(dist, "tools.cjs"));
 const { build } = tools("esbuild");
 const { chromium } = tools("playwright-core");
-const bundle = await build({
-  entryPoints: [resolve(import.meta.dirname, "storage.mjs")],
-  alias: {
-    workspace: resolve(
-      process.env.WORKSPACE_ENTRY ?? "modules/workspace/src/public.ts",
-    ),
-  },
-  nodePaths: [resolve("modules/transfer/node_modules")],
-  bundle: true,
-  globalName: "pencil",
-  write: false,
-});
+const compile = (file, globalName) =>
+  build({
+    entryPoints: [resolve(import.meta.dirname, file)],
+    alias: {
+      workspace: resolve(
+        process.env.WORKSPACE_ENTRY ?? "modules/workspace/src/public.ts",
+      ),
+    },
+    nodePaths: [resolve("modules/transfer/node_modules")],
+    bundle: true,
+    globalName,
+    write: false,
+  });
+const bundle = await compile("storage.mjs", "pencil");
+const practiceBundle = await compile("practice/storage.mjs", "practice");
 const browser = await chromium.launch({ channel: "msedge" });
 try {
   const page = await browser.newPage();
@@ -93,6 +96,54 @@ try {
   assert.deepEqual(await read(), paid);
   console.log(
     "PASS: pencil storage round trips, invalid edits and stale writes",
+  );
+  await page.addScriptTag({ content: practiceBundle.outputFiles[0].text });
+  const row = { id: 1, from: "B", cents: 100 };
+  const idea = {
+    prediction: "A private estimate",
+    rounds: [[]],
+    reflection: "",
+  };
+  const retry = {
+    ...idea,
+    rounds: [[row], [{ ...row, from: "A" }]],
+    reflection: "Private observation",
+  };
+  const practiceRead = () =>
+    page.evaluate(async () => (await practice.openPractice()).initial);
+  assert.equal(await practiceRead(), null);
+  await page.evaluate(
+    async ([first, last]) => {
+      window.practiceWriter = await practice.openPractice();
+      window.practiceStale = await practice.openPractice();
+      await Promise.all([
+        practiceWriter.save(first),
+        practiceWriter.save(last),
+      ]);
+    },
+    [idea, retry],
+  );
+  assert.deepEqual(await practiceRead(), retry);
+  for (const invalid of [
+    { ...idea, rounds: [] },
+    { ...retry, prediction: " " },
+    { ...retry, rounds: [[row, row]] },
+    { ...retry, rounds: [[{ ...row, cents: 0 }]] },
+    { ...retry, rounds: [[{ ...row, reflection: "private" }]] },
+    { ...retry, reflection: "x".repeat(501) },
+  ]) {
+    await assert.rejects(
+      page.evaluate((state) => practiceWriter.save(state), invalid),
+    );
+  }
+  await assert.rejects(
+    page.evaluate((state) => practiceStale.save(state), idea),
+    /ConflictError/,
+  );
+  assert.deepEqual(await practiceRead(), retry);
+  assert.deepEqual(await read(), paid);
+  console.log(
+    "PASS: practice retries, queued saves, privacy boundaries and stale drafts",
   );
 } finally {
   await browser.close();

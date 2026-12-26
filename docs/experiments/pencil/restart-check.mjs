@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export async function verifyRestart(chromium, url) {
+export async function withProfiles(chromium, url, runJourney) {
   const root = await mkdtemp(join(tmpdir(), "pencil-restart-"));
   const errors = [];
   async function session(profile, status, run) {
@@ -29,13 +29,22 @@ export async function verifyRestart(chromium, url) {
       await context.close();
     }
   }
-  const ink = (page, selector) =>
-    page.locator(selector).evaluate((canvas) => canvas.toDataURL());
-  async function unpaid(page) {
-    assert.equal(await page.textContent("#you"), "$25.00");
-    assert.equal(await page.textContent("#friend"), "$0.00");
-  }
   try {
+    await runJourney(session);
+    assert.deepEqual(errors, []);
+  } finally {
+    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  }
+}
+
+export async function verifyRestart(chromium, url) {
+  await withProfiles(chromium, url, async (session) => {
+    const ink = (page, selector) =>
+      page.locator(selector).evaluate((canvas) => canvas.toDataURL());
+    async function unpaid(page) {
+      assert.equal(await page.textContent("#you"), "$25.00");
+      assert.equal(await page.textContent("#friend"), "$0.00");
+    }
     const prediction = await session("learner", "Ready", async (page) => {
       await unpaid(page);
       const blank = await ink(page, "#answer");
@@ -70,11 +79,8 @@ export async function verifyRestart(chromium, url) {
       await unpaid(page);
       assert.ok((await ink(page, "#answer")) === prediction.blank);
     });
-    assert.deepEqual(errors, []);
     console.log(
       "Restored handwritten prediction and payment across Edge restarts, isolated fresh profile",
     );
-  } finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
-  }
+  });
 }
