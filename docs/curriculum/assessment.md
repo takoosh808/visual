@@ -73,3 +73,13 @@ Keep one entry per criterion and attempt. Record the phase, scenario, input meth
 For each entry, distinguish what the evidence supports from what remains unclear. If the learner completes an action but gives no explanation, record the action and leave the reasoning open. If no hint was given, leave the hinted entry empty.
 
 Use the observations to identify confusing moments for follow-up. A first trial cannot establish a pass mark, a release threshold or a conclusion about beginners generally.
+
+## Check a worksheet against bank records
+
+Offer the film club exercise after the independent payment. Use a fresh profile for a first attempt. If a checked worksheet is already present, treat the session as a revisit. Keep the learner's explanation private.
+
+Let the learner read the task and decide how to check the copy. Observe which figures they compare and which records they cite before asking for feedback. If they pause, ask "What would convince you that the copy is accurate?" Record that cue separately.
+
+After the first check, ask "Which part of your work would you show someone who disagreed?" If the learner revises a figure, ask what evidence changed their mind. Record whether they can justify both figures and explain which records they trusted. A successful check establishes agreement of the amounts. Assess the explanation separately.
+
+On return to practice, ask "What did you change, and where?" Distinguish editing the worksheet from changing a payment. If the learner revisits the saved check, ask them to identify what they submitted. Keep retrieval separate from a fresh repair.
