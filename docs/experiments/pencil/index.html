@@ -489,8 +489,26 @@
     #practice-start {
       margin: 0 0 14px;
     }
-    #repair-start {
-      margin-bottom: 12px;
+    #repair-invite {
+      margin-top: 1.4em;
+      padding: clamp(12px, 3vw, 22px);
+      background: #e4f3e9;
+      border: 2px dashed #155f58;
+      border-radius: 9px 15px 5px 12px;
+    }
+    #repair-invite h3 {
+      margin: 0;
+      color: #155f58;
+      font-size: 1.25em;
+    }
+    #repair-invite p {
+      margin: .35em 0 .75em;
+    }
+    #practice #repair-start {
+      background: #155f58;
+      color: #fffdf4;
+      white-space: normal;
+      max-width: 100%;
     }
     #repair strong {
       font-size: 1.15em;
@@ -994,7 +1012,6 @@
       <button id="practice-again" hidden>
         Start another round · keep records
       </button>
-      <button id="repair-start" aria-haspopup="dialog" hidden>Repair a worksheet</button>
       <form id="practice-review" hidden>
         <label for="practice-reflection" id="reflection-label"></label>
         <textarea
@@ -1016,6 +1033,16 @@
       >Practice money · Kept work is visible to anyone using this browser
       profile.</small
     >
+    <section id="repair-invite" aria-labelledby="repair-heading" hidden>
+      <h3 id="repair-heading">A new practice scenario</h3>
+      <p>
+        The film club needs your help checking its books. Compare its worksheet
+        with the bank records and correct any mistakes.
+      </p>
+      <button id="repair-start" aria-haspopup="dialog" hidden>
+        Practice: Reconcile the film club books
+      </button>
+    </section>
   </dialog>
   <dialog id="repair" aria-labelledby="repair-title">
     <header>
@@ -1543,6 +1570,7 @@
       }
     }
     if (chapter) void resume();
+    chapter?.mountNavigation?.(finish);
     document.addEventListener("keydown", (event) => {
       if (
         event.repeat &&

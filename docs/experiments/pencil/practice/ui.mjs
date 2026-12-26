@@ -6,7 +6,7 @@ import { challenge } from "./challenge.mjs";
 import { openPractice } from "./storage.mjs";
 
 import { money, parseCents } from "../money.mjs";
-import { setupRepair } from "../repair/ui.mjs";
+import { showRepair } from "../repair/ui.mjs";
 
 const { opening, accounts, target } = challenge;
 const other = (key) => (key === "A" ? "B" : "A");
@@ -29,7 +29,6 @@ function feedback({ completed, balances }) {
 }
 
 function setup() {
-  setupRepair();
   const byId = (id) => document.getElementById(id);
   const field = (id) => byId("practice-" + id);
   const dialog = byId("practice");
@@ -42,6 +41,9 @@ function setup() {
     amount = field("amount"),
     ledger = field("ledger");
   const status = field("status");
+  const invitation = byId("repair-invite");
+  const repair = byId("repair-start");
+  repair.onclick = () => showRepair("Back to practice");
   let session,
     state,
     busy = false;
@@ -113,11 +115,15 @@ function setup() {
         field("again").hidden = review.hidden = !attempts.length;
       }
     }
-    byId("repair-start").hidden = ledger.hidden = !ledger.childElementCount;
+    invitation.hidden =
+      repair.hidden =
+      ledger.hidden =
+        !ledger.childElementCount;
     ledger.scrollTop = ledger.scrollHeight;
   }
 
   function lock(value) {
+    invitation.inert = value;
     busy = plan.inert = work.inert = field("back").disabled = value;
   }
   async function save(next, message, focus) {
@@ -201,7 +207,9 @@ function setup() {
         status,
       );
   };
-  return async () => {
+  return async (label) => {
+    field("back").textContent =
+      typeof label === "string" ? label : "\u2190 Back to lunch";
     dialog.showModal();
     if (session) return;
     status.textContent = "Opening…";
@@ -228,7 +236,7 @@ function setup() {
   };
 }
 let open;
-export function showPractice() {
+export function showPractice(label) {
   open ??= setup();
-  return open();
+  return open(label);
 }
