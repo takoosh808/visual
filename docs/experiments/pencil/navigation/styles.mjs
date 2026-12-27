@@ -10,7 +10,7 @@ export const styles = `
   #classroom a:nth-child(2) { transform:rotate(-1deg) }
   #classroom a[aria-current],.directory .action { background:#ffda76 }
   #classroom a:hover,.directory .action:hover { background:#d6efe4; text-decoration:underline }
-  .directory {
+  .directory { position:relative; z-index:6;
     width:min(92vw,820px); padding:clamp(18px,4vw,44px) clamp(18px,5vw,56px);
     background:linear-gradient(#fff9eade,#fff9eade),var(--grain),var(--paper);
     border:3px solid var(--ink); border-radius:9px 15px 8px 12px;
@@ -18,6 +18,8 @@ export const styles = `
     font-size:clamp(18px,3vw,22px); overflow-wrap:anywhere;
   }
   .directory h1 { width:fit-content; color:#17665f; border-bottom:5px solid #efac36 }
+  .directory .art { float:right; width:22%; margin:0 0 8px 16px; transform:rotate(-4deg) }
+  @media(max-width:540px) { .directory .art { width:55px; margin-left:5px } }
   .directory article { border-top:2px dashed #975028; padding:22px 0 6px; margin-top:22px }
   .directory h2 { margin:10px 0 0; font-size:1.45em }
   .directory p { line-height:1.4 }
