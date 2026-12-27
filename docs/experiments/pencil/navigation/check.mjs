@@ -15,6 +15,15 @@ export async function verifyNavigation(chromium, url) {
       await page.waitForURL(url + "#" + name);
       await page.locator("#" + name + " h1").waitFor();
       assert(await page.locator("main").isHidden());
+      assert.equal(
+        await nav.locator('[aria-current="page"]').getAttribute("href"),
+        "#" + name,
+      );
+      const directory = page.locator("#" + name);
+      assert.doesNotMatch(
+        (await page.title()) + " " + (await directory.innerText()),
+        /\s\?|\w\?\w|\uFFFD/u,
+      );
       assert(
         await page.evaluate(
           () =>
@@ -71,6 +80,18 @@ export async function verifyNavigation(chromium, url) {
     await status("#practice-status", "Resumed locally");
     await enter("#practice details summary");
     assert.equal(await page.innerText("#practice-note"), note);
+    await page.selectOption("#practice-from", "B");
+    await page.fill("#practice-amount", "1.00");
+    await enter("#practice-send");
+    const invitation = page.getByRole("region", { name: "A new practice scenario" });
+    await invitation.waitFor();
+    const film = invitation.getByRole("button", { name: /practice.*film club/i });
+    assert.equal(await film.evaluate((button) => button.form), null);
+    await film.press("Enter");
+    await status("#repair-status", "Ready");
+    assert.equal(await page.innerText("#repair-close"), "Back to practice");
+    await enter("#repair-close");
+    assert(await film.evaluate((button) => button === document.activeElement));
     await page.keyboard.press("Escape");
     await navigate("chapters");
     await enter('#chapters a[href="#lesson"]');
