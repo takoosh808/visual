@@ -38,7 +38,7 @@ export function mountNavigation(finishDrawing) {
       else link.removeAttribute("aria-current");
     }
     document.title = active
-      ? active.querySelector("h1").textContent + " ? Visual"
+      ? active.querySelector("h1").textContent + " · Visual"
       : title;
     if (!initial || active) {
       const heading = (active ?? lesson).querySelector("h1");
